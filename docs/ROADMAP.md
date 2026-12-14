@@ -1,0 +1,66 @@
+# Implementation roadmap
+
+Each milestone ends when its acceptance criteria can be demonstrated.
+Only Milestone 0 is complete. Later milestones are proposals.
+
+## 0 — Project initialisation
+
+- All six documentation and configuration files exist, with consistent
+  scope, WSL instructions, current status and next steps.
+- No application code or dependency installation is required.
+
+## 1 — Process Execution Engine
+
+Start with the Python standard library and trusted local programs. Use a
+monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
+
+- A caller supplies a program, arguments and a timeout. An argument containing
+  spaces arrives intact.
+- Tests verify separate stdout and stderr capture, exact zero and nonzero
+  exit codes and a nonnegative duration in seconds.
+- A sleeping fixture exceeds its deadline. The runner stops and waits for
+  the direct child, reports a timeout and can run another command afterward.
+- A missing executable produces a distinct launch error with no invented
+  exit code. Document the result fields and WSL test command.
+
+## 2 — Local CLI and baseline records
+
+- Run a trusted fixture with a chosen working directory, environment
+  overrides and timeout. Verify the parent environment stays intact.
+- Record the command, runtime, directory, relevant overrides and result.
+
+## 3 — Docker isolation and the Reproducibility Engine
+
+- Repeat a trusted installation and execution in fresh environments without
+  carrying over artifacts. Demonstrate success, installation failure with
+  execution skipped, and execution failure after successful installation.
+- Document and test isolation controls and remaining risks before expanding
+  beyond trusted fixtures.
+
+## 4 — AssumptionBreaker
+
+- Compare independent directory and variable changes against a successful
+  baseline. Restore state between trials. Demonstrate a sensitive fixture
+  and an unaffected control.
+- Extend coverage to paths, permissions and Python versions. Record each
+  change, its baseline and any skipped variations.
+
+## 5 — AST guidance and diagnostics
+
+- Parse source without importing it. A relative path suggests a trial and
+  a syntax error is recorded without aborting the audit.
+- Verify that a static hint alone cannot generate a confirmed finding.
+  Rules cite observed results and flag inconclusive comparisons.
+
+## 6 — JSON and HTML reports
+
+- Both formats show matching outcomes, evidence references and hypotheses.
+  Test skipped steps, timeouts, sensitive value redaction and HTML escaping.
+- Document the JSON schema and demonstrate both reports on a trusted sample.
+
+## 7 — Empirical pilot
+
+- Define sampling, isolation review, runtime versions, repeat policy and
+  outcome categories before data collection. Use appropriately isolated targets.
+- Reproduce counts from saved records and publish denominators, exclusions,
+  inconclusive results and limitations alongside the procedure.
