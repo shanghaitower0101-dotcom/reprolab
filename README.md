@@ -4,8 +4,51 @@ ReproLab is a planned local command-line tool for investigating whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Status — Milestone 0 complete.** This repository contains project plans and
-contributor guidance. There is no executable auditor or installation step yet.
+**Status — Milestone 1 complete.** A Python process runner is available for
+trusted local programs. The CLI and repository audits are planned.
+
+## Run a trusted program
+
+From the repository root in Ubuntu, use Python 3.12 and the standard library.
+
+```python
+import sys
+from reprolab.runner import run_command
+
+result = run_command([sys.executable, "-c", "print('hello')"], timeout=5)
+print(result.status, result.exit_code, result.stdout)
+```
+
+`run_command(command, *, timeout=30.0)` takes a list of strings, with the
+executable first and each argument in its own element. The timeout is a
+positive finite number of seconds. Invalid types raise `TypeError`. An empty
+list, empty executable, embedded null byte or invalid numeric timeout raises
+`ValueError`.
+
+The frozen `ExecutionResult` records seven fields.
+
+| Field | Meaning |
+| --- | --- |
+| `command` | Tuple containing the executable and arguments |
+| `status` | `completed`, `timeout` or `launch_error` |
+| `stdout`, `stderr` | Separate raw byte streams, including any output captured before timeout |
+| `exit_code` | Actual return code for completed processes, otherwise `None` |
+| `duration_seconds` | Monotonic elapsed time including launch and cleanup |
+| `error` | Operating system error message for launch failures, otherwise `None` |
+
+A nonzero return code still counts as completed. Commands run directly with
+no shell, inherit the current directory and environment, and receive EOF on
+standard input. Output is buffered in memory. On timeout, the runner kills
+and waits for the direct child only. Launch and cleanup can take elapsed time
+beyond the timeout. This runner provides no isolation.
+
+## Run the tests
+
+From PowerShell, run the suite inside Ubuntu WSL.
+
+```powershell
+wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "python3 -m unittest discover -s tests -v"
+```
 
 ## Why build it?
 
@@ -28,7 +71,6 @@ across open-source Python projects.
 
 ## Where to start
 
-The [roadmap](docs/ROADMAP.md) defines the first implementation milestone,
-a process runner for trusted local programs. See the [vision](docs/VISION.md)
+See the [roadmap](docs/ROADMAP.md) for acceptance criteria, the [vision](docs/VISION.md)
 for the research questions and limitations, [progress](docs/PROGRESS.md)
 for current work and [agent instructions](AGENTS.md) for the WSL workflow.

@@ -10,14 +10,19 @@
   Added acceptance criteria to the [roadmap](ROADMAP.md) and Python
   exclusions to [`.gitignore`](../.gitignore).
 
-## Current status
+## Milestone 1 complete — Process Execution Engine
 
-Repository setup is complete. No application code, test suite or audit
-results exist yet. No dependencies were installed for Milestone 0.
+- Added the frozen `ExecutionResult` and `run_command` in
+  [runner.py](../reprolab/runner.py). The runner validates inputs, records
+  raw streams and elapsed time, and distinguishes completed commands,
+  timeouts and launch failures.
+- All 14 [tests](../tests/test_runner.py) passed in Ubuntu WSL in 2.394 seconds.
+  Tests include direct child cleanup, partial output and recovery after timeout.
+  The [README](../README.md) documents the interface and test command.
+- The runner is limited to trusted local programs. No repository audits or
+  isolation controls have been implemented.
 
-## Next — Milestone 1
+## Next — Milestone 2
 
-Define how the Process Execution Engine will represent a completed command,
-a timeout and a failure to launch. Use small trusted Python programs to
-verify output capture, exit codes, duration and timeout handling. The CLI
-and repository installation come later.
+Plan a local CLI, working directory selection, environment overrides and
+baseline records using the [roadmap](ROADMAP.md) acceptance criteria.

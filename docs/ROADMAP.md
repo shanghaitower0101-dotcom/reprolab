@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Only Milestone 0 is complete. Later milestones are proposals.
+Milestones 0 and 1 are complete. Later milestones are proposals.
 
 ## 0 — Project initialisation
 
