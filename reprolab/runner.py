@@ -1,6 +1,7 @@
-import math
+import os
 import subprocess
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -18,7 +19,13 @@ class ExecutionResult:
     error: str | None
 
 
-def run_command(command: list[str], *, timeout: float = 30.0) -> ExecutionResult:
+def run_command(
+    command: list[str],
+    *,
+    timeout: float = 30.0,
+    cwd: str | os.PathLike[str] | None = None,
+    env: Mapping[str, str] | None = None,
+) -> ExecutionResult:
     """Run a trusted local command without a shell and capture both streams."""
     if not isinstance(command, list) or not all(isinstance(arg, str) for arg in command):
         raise TypeError("command must be a list of strings")
@@ -28,14 +35,35 @@ def run_command(command: list[str], *, timeout: float = 30.0) -> ExecutionResult
         raise ValueError("command arguments cannot contain null bytes")
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
         raise TypeError("timeout must be a number of seconds")
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError("timeout must be positive and finite")
+    # Linux poll() takes a signed 32-bit millisecond timeout.
+    if not 0 < timeout <= 2_147_483.647:
+        raise ValueError("timeout must be positive and at most 2147483.647 seconds")
+
+    if cwd is not None:
+        cwd = os.fspath(cwd)
+        if not isinstance(cwd, str):
+            raise TypeError("cwd must be a text path")
+        if not cwd or "\0" in cwd:
+            raise ValueError("cwd must be a nonempty path without null bytes")
+
+    child_env = os.environ.copy()
+    if env is not None:
+        if not isinstance(env, Mapping):
+            raise TypeError("env must be a mapping of strings")
+        for key, value in env.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                raise TypeError("environment keys and values must be strings")
+            if not key or "=" in key or "\0" in key or "\0" in value:
+                raise ValueError("invalid environment name or value")
+            child_env[key] = value
 
     args = tuple(command)
     start = time.perf_counter()
     try:
         process = subprocess.run(
             args,
+            cwd=cwd,
+            env=child_env,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             timeout=timeout,

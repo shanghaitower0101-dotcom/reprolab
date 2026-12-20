@@ -1,11 +1,74 @@
 # ReproLab
 
-ReproLab is a planned local command-line tool for investigating whether a
+ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Status — Milestone 1 complete.** A Python process runner is available for
-trusted local programs. The CLI and repository audits are planned.
+**Milestone 2 complete.** Run trusted local commands and save individual
+baseline records. Repository audits and isolated execution are planned.
+
+## Command line
+
+Run from the project root in Ubuntu WSL with Python 3.12. No installation
+is required. Choose a fresh record filename for each run.
+
+```bash
+python3 -m reprolab run --help
+python3 -m reprolab run --cwd /tmp --env MODE=demo --env LABEL="two words" \
+  --timeout 5 --record baseline.json -- python3 -c 'import os; print(os.getcwd(), os.environ["LABEL"])'
+```
+
+Everything after the first `--` is passed directly as the command and its
+arguments. Quote spaces in your invoking shell. Repeat `--env KEY=VALUE`
+as needed. Empty values and additional equals signs are preserved. The last
+assignment for each key wins. The summary displays escaped output.
+
+| CLI exit | Meaning |
+| --- | --- |
+| 0 | Target exited successfully or help was displayed |
+| 1 | Target returned nonzero or was terminated by a signal |
+| 2 | Usage, validation or record file error |
+| 124 | Timeout |
+| 125 | Launch failure, including a missing or unusable working directory |
+
+## Baseline JSON version 1
+
+`--record FILE` is optional. Relative paths use ReproLab's starting directory
+even when the child uses another directory. Existing paths are refused before
+launch and exclusive creation prevents overwriting a file created during the
+run. The parent folder must exist. A write failure after execution gives CLI
+exit 2 and may leave a partial file.
+
+**Sensitive data:** Commands, explicit overrides and captured streams can
+contain secrets. Review records and terminal output before sharing. Base64
+is reversible. The writer requests owner-only file permissions and omits
+inherited environment variables, though the child may print them.
+
+| JSON field | Contents |
+| --- | --- |
+| `schema_version` | Integer 1 |
+| `command` | Array of the exact argument strings including the executable |
+| `cwd` | Resolved absolute working directory, or intended path on launch failure |
+| `env_overrides` | Object containing only explicitly assigned names and values |
+| `timeout_seconds` | Configured timeout, default 30 |
+| `host` | ReproLab's Python executable, implementation and version, OS system, release and machine |
+| `target_runtime` | Always null. The target runtime is not probed |
+| `status`, `exit_code`, `duration_seconds`, `error` | Execution result fields below, with JSON null for absent values |
+| `stdout_base64`, `stderr_base64` | Base64 strings containing the exact captured bytes |
+
+Read a record from the same directory with Python.
+
+```python
+import base64
+import json
+from pathlib import Path
+
+record = json.loads(Path("baseline.json").read_text(encoding="utf-8"))
+stdout = base64.b64decode(record["stdout_base64"], validate=True)
+```
+
+A baseline documents one attempt. Host metadata cannot establish the
+target's runtime, dependencies, filesystem state or complete reproducibility.
 
 ## Run a trusted program
 
@@ -19,11 +82,15 @@ result = run_command([sys.executable, "-c", "print('hello')"], timeout=5)
 print(result.status, result.exit_code, result.stdout)
 ```
 
-`run_command(command, *, timeout=30.0)` takes a list of strings, with the
-executable first and each argument in its own element. The timeout is a
-positive finite number of seconds. Invalid types raise `TypeError`. An empty
+`run_command(command, *, timeout=30.0, cwd=None, env=None)` takes a list of
+strings, executable first. The timeout must be positive and at most
+2,147,483.647 seconds to fit Linux poll's millisecond limit.
+Invalid types raise `TypeError`. An empty
 list, empty executable, embedded null byte or invalid numeric timeout raises
-`ValueError`.
+`ValueError`. Pass a text path or `Path` for `cwd` and a string mapping
+for `env`. Empty paths, empty keys, keys containing `=` and embedded nulls
+are invalid. The child gets a copy of the parent environment with the
+overrides applied. The parent directory and environment stay unchanged.
 
 The frozen `ExecutionResult` records seven fields.
 
@@ -37,7 +104,7 @@ The frozen `ExecutionResult` records seven fields.
 | `error` | Operating system error message for launch failures, otherwise `None` |
 
 A nonzero return code still counts as completed. Commands run directly with
-no shell, inherit the current directory and environment, and receive EOF on
+no shell, inherit the directory and environment by default, and receive EOF on
 standard input. Output is buffered in memory. On timeout, the runner kills
 and waits for the direct child only. Launch and cleanup can take elapsed time
 beyond the timeout. This runner provides no isolation.

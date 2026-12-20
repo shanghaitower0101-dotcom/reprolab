@@ -22,7 +22,19 @@
 - The runner is limited to trusted local programs. No repository audits or
   isolation controls have been implemented.
 
-## Next — Milestone 2
+## Milestone 2 complete — Local CLI and baseline records
 
-Plan a local CLI, working directory selection, environment overrides and
-baseline records using the [roadmap](ROADMAP.md) acceptance criteria.
+- Added child working directories and environment overrides, the
+  [run CLI](../reprolab/__main__.py) and [version 1 records](../reprolab/records.py).
+  The [README](../README.md) documents the format, exit codes and limits.
+- Ubuntu WSL ran all 26 tests in 3.244 seconds with no failures or errors.
+  The original 14 tests and 12 [new tests](../tests/test_baseline.py) cover
+  parent state, argument boundaries, binary round trips, execution outcomes
+  and record file errors.
+- Only trusted local programs were exercised. Host metadata leaves the target
+  runtime unknown. Commands, overrides and output can contain sensitive data.
+
+## Next — Milestone 3
+
+Plan clean environments and isolation controls using the
+[roadmap](ROADMAP.md). Continue using trusted fixtures.

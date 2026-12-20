@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 and 1 are complete. Later milestones are proposals.
+Milestones 0 through 2 are complete. Later milestones are proposals.
 
 ## 0 — Project initialisation
 
@@ -27,7 +27,10 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 
 - Run a trusted fixture with a chosen working directory, environment
   overrides and timeout. Verify the parent environment stays intact.
-- Record the command, runtime, directory, relevant overrides and result.
+- Save a versioned JSON record with the command, host runtime, directory,
+  explicit overrides, timeout and result. Mark the target runtime unknown.
+- Verify lossless stream recovery, unchanged parent state, CLI exit codes
+  and refusal to overwrite existing records. See the [format](../README.md#baseline-json-version-1).
 
 ## 3 — Docker isolation and the Reproducibility Engine
 
