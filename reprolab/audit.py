@@ -1,0 +1,99 @@
+"""Two-stage offline audits of bundled, trusted inputs."""
+
+import hashlib
+import json
+import time
+import uuid
+from pathlib import Path
+
+from . import docker
+from .records import host_metadata
+
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+
+
+def load_config(path: Path) -> dict:
+    config = json.loads(path.read_text(encoding="utf-8"))
+    keys = {"image", "fixture", "install", "execute", "install_timeout", "execute_timeout"}
+    if not isinstance(config, dict) or set(config) != keys:
+        raise ValueError(f"expected exactly {sorted(keys)}")
+    if config["image"] != docker.IMAGE or config["fixture"] != "demo.py":
+        raise ValueError(f"only {docker.IMAGE} and bundled demo.py are supported")
+    for step in ("install", "execute"):
+        args = config[step]
+        if (not isinstance(args, list) or not args or
+                not all(isinstance(arg, str) and "\0" not in arg for arg in args)
+                or not args[0]):
+            raise ValueError(f"{step} requires a command and string arguments")
+        timeout = config[step + "_timeout"]
+        if type(timeout) not in (int, float) or not 0 < timeout <= 300:
+            raise ValueError(f"{step}_timeout must be positive and at most 300 seconds")
+    return config
+
+
+def audit(path: Path) -> dict:
+    config = load_config(path)
+    source = FIXTURES / config["fixture"]
+    if FIXTURES.is_symlink() or source.is_symlink() or not source.is_file():
+        raise ValueError("expected a regular bundled fixture")
+    fixture = source.read_text(encoding="utf-8")
+    name = "reprolab-" + uuid.uuid4().hex
+    record = {
+        "schema_version": 1, "kind": "audit", "host": host_metadata(),
+        "image": {"requested": config["image"]}, "container_name": name,
+        "fixture": source.name, "fixture_sha256": hashlib.sha256(fixture.encode()).hexdigest(),
+        "isolation_args": docker.CONTROLS, "container_runtime": None, "cwd": "/tmp",
+        "cleanup": {"status": "not_required"}, "error": None,
+        "outcome": "infrastructure_error",
+    }
+    for step in ("install", "execute"):
+        record[step] = {"command": config[step], "timeout_seconds": config[step + "_timeout"],
+                        "status": "skipped", "reason": "setup incomplete"}
+
+    started = time.perf_counter()
+    attempted = False
+    current = None
+    try:
+        record["docker_server"] = docker.docker(
+            "version", "--format", "{{.Server.Version}}"
+        ).decode().strip()
+        record["image"].update(docker.inspect_image())
+        lifetime = config["install_timeout"] + config["execute_timeout"] + 90
+        attempted = True
+        record["container_id"] = docker.create(name, record["image"]["id"], lifetime)
+        record["isolation"] = docker.isolation(name)
+        record["container_runtime"] = docker.prepare(name, fixture)
+        for step in ("install", "execute"):
+            stage_start = time.perf_counter()
+            current = record[step]
+            current.pop("reason")
+            current.update(docker.stage(name, current["command"], current["timeout_seconds"]))
+            current = None
+            if record[step]["exit_code"] != 0:
+                suffix = "timeout" if record[step]["status"] == "timeout" else "failed"
+                record["outcome"] = f"{step}_{suffix}"
+                break
+        else:
+            record["outcome"] = "success"
+    except (docker.DockerError, ValueError, OSError, KeyboardInterrupt) as exc:
+        if isinstance(exc, KeyboardInterrupt):
+            record["outcome"] = "interrupted"
+        record["error"] = str(exc) or record["outcome"]
+        if current is not None:
+            current.update(status=record["outcome"], error=record["error"],
+                           exit_code=None, attempt_seconds=time.perf_counter() - stage_start)
+    finally:
+        if attempted:
+            try:
+                record["cleanup"] = docker.cleanup(name)
+            except KeyboardInterrupt:
+                record["outcome"] = "interrupted"
+                record["cleanup"] = docker.cleanup(name)
+    if record["execute"]["status"] == "skipped":
+        record["execute"]["reason"] = record["outcome"]
+    if record["cleanup"]["status"] == "failed":
+        record["prior_outcome"] = record["outcome"]
+        record["outcome"] = "cleanup_failed"
+    record["duration_seconds"] = time.perf_counter() - started
+    return record

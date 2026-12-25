@@ -34,7 +34,34 @@
 - Only trusted local programs were exercised. Host metadata leaves the target
   runtime unknown. Commands, overrides and output can contain sensitive data.
 
-## Next — Milestone 3
+## Milestone 3 complete — Docker isolation and Reproducibility Engine
 
-Plan clean environments and isolation controls using the
-[roadmap](ROADMAP.md). Continue using trusted fixtures.
+- Added [trusted fixtures](../fixtures/demo.py), a [Docker CLI backend](../reprolab/docker.py)
+  and [two-stage audits](../reprolab/audit.py). See the [README](../README.md#offline-docker-audit)
+  for configuration, CLI examples, JSON fields and isolation limits.
+- Ubuntu WSL host Python 3.12.3, Docker Engine 29.10.2 and container Python
+  3.12.16 were observed. The verified local `python:3.12-slim` image returned
+  ID `sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`
+  and digest `python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`.
+- With `REPROLAB_DOCKER_TESTS=1`, 43 tests passed in 28.373 seconds with
+  no skips. These comprise the original 26 tests, eight [configuration and
+  simulated infrastructure tests](../tests/test_audit.py) and nine
+  [real Docker tests](../tests/test_docker_integration.py). One integration
+  test shortens the real Docker client's timeout to force transport failure.
+- Repeated offline installations succeeded in distinct clean containers.
+  Installation exit 7 skipped execution. Execution exit 9 followed a successful
+  install. Target exit 125 was distinguished from a Docker failure. Both stage
+  timeouts, SIGTERM and client timeout left no matching containers. The first
+  interruption test used a process listing without the required PID column.
+  The corrected test passed individually and in the full run.
+- In-container probes verified non-root identity, loopback-only networking,
+  no effective capabilities, no new privileges, seccomp filter mode,
+  read-only root, bounded writable temporary storage and no Docker socket.
+  CPU, memory and process limits were inspected without stress testing.
+  A final Docker inventory showed no labeled containers.
+- Tests cover trusted samples only. Daemon outage and persistent removal
+  failures were simulated. Hard host termination can still prevent cleanup.
+
+## Next — Milestone 4
+
+Plan controlled environmental changes against a successful baseline.

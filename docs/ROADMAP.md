@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 2 are complete. Later milestones are proposals.
+Milestones 0 through 3 are complete. Later milestones are proposals.
 
 ## 0 — Project initialisation
 
@@ -37,8 +37,11 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 - Repeat a trusted installation and execution in fresh environments without
   carrying over artifacts. Demonstrate success, installation failure with
   execution skipped, and execution failure after successful installation.
-- Document and test isolation controls and remaining risks before expanding
-  beyond trusted fixtures.
+- Record image ID and digest, inspected isolation settings, per-stage evidence
+  and verified removal. Exercise both stage timeouts, client failure and interruption.
+- [Verification](PROGRESS.md) passed with 43 tests including nine Docker
+  integrations. [Usage and limits](../README.md#offline-docker-audit) apply
+  to trusted fixtures only. Untrusted execution remains outside scope.
 
 ## 4 — AssumptionBreaker
 

@@ -2,10 +2,12 @@
 
 import argparse
 import os
+import signal
 import sys
 from pathlib import Path
 
-from .records import write_record
+from .audit import audit
+from .records import write_json, write_record
 from .runner import run_command
 
 
@@ -16,9 +18,38 @@ def override(value: str) -> tuple[str, str]:
     return key, content
 
 
+def audit_cli(config: Path, path: Path) -> int:
+    if os.path.lexists(path):
+        print("Record already exists, choose a new path", file=sys.stderr)
+        return 2
+    previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        record = audit(config)
+        write_json(path, record)
+    except (OSError, ValueError) as exc:
+        print(f"Audit configuration or record error: {exc}", file=sys.stderr)
+        return 2
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+    print(f"Audit: {record['outcome']} | Container: {record['container_name']}")
+    for step in ("install", "execute"):
+        data = record[step]
+        print(f"{step}: {data['status']} | exit: {data.get('exit_code')}")
+    print(f"Cleanup: {record['cleanup']['status']} | Record: {path}")
+    if record["error"]:
+        print(record["error"], file=sys.stderr)
+    return {"success": 0, "install_timeout": 124, "execute_timeout": 124,
+            "infrastructure_error": 125, "cleanup_failed": 125,
+            "interrupted": 130}.get(record["outcome"], 1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python3 -m reprolab")
-    commands = parser.add_subparsers(required=True)
+    commands = parser.add_subparsers(required=True, dest="action")
+    check = commands.add_parser("audit", help="audit a trusted fixture in local Docker",
+                                allow_abbrev=False)
+    check.add_argument("config", type=Path, help="trusted JSON audit configuration")
+    check.add_argument("--record", required=True, type=Path, help="new JSON audit file")
     run = commands.add_parser(
         "run", help="run a trusted local program without isolation",
         usage="%(prog)s [options] -- PROGRAM [ARG ...]",
@@ -35,6 +66,10 @@ def main() -> int:
     argv = sys.argv[1:]
     boundary = argv.index("--") if "--" in argv else len(argv)
     options = parser.parse_args(argv[:boundary])
+    if options.action == "audit":
+        if boundary != len(argv):
+            check.error("specify commands in the audit configuration")
+        return audit_cli(options.config, options.record)
     command = argv[boundary + 1:]
     if not command:
         run.error("provide a command after --")
