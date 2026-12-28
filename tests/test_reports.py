@@ -73,11 +73,16 @@ class ReportTests(unittest.TestCase):
             self.assertIn(value, render(result))
 
     def test_experiment_parity_and_determinism(self):
+        stage = dict(status="completed", exit_code=0, error=None, duration_seconds=0.1,
+                     stdout_base64="", stderr_base64="")
+        base = dict(outcome="success", install=stage, execute=stage, image={"id": "image"},
+                    isolation={"NetworkMode": "none"}, fixture_sha256="fixture",
+                    container_runtime={"python": "3.12.16"}, cleanup={"status": "absent"})
         self.save(kind="experiment", outcome="completed",
-                  baseline={"outcome": "success"}, baseline_repeat={"outcome": "success"},
+                  baseline=base, baseline_repeat=base,
                   baseline_check={"finding": "unchanged"},
                   trials=[{"id": "cwd", "finding": "execution_failure",
-                           "audit": {"outcome": "execute_failed", "execute": {"exit_code": 1}}}],
+                           "audit": dict(base, outcome="execute_failed", execute=dict(stage, exit_code=1))}],
                   diagnostics=[{"rule_id": "EXP003", "observation": "changed",
                                 "hypothesis": "Relative resource?", "suggestion": "Check paths",
                                 "status": "observed", "evidence": ["trials[0].audit.execute.exit_code"]}])
@@ -115,4 +120,47 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(self.page.read_text(), "keep")
         self.cli("report", self.source, "--json", self.machine, "--html", self.machine, code=2)
         self.cli("report", self.source, code=2)
+
+    def test_overlapping_redactions_and_short_values(self):
+        raw = b"password=demo-only\nline 11\na\nabc123456\nAPI_KEY=1"
+        self.save(status="completed", exit_code=0, stdout_base64=base64.b64encode(raw).decode(),
+                  env_overrides=dict(CH="a", SEED="1", LEFT="abc123", RIGHT="123456"))
+        report = build_report(self.source, True)
+        preview = report["runs"][0]["stages"][0]["stdout"]["preview"]
+        self.assertIn("line 11", preview)
+        for leak in ("demo-only", "456", "abc", "API_KEY=1", "\na\n"):
+            self.assertNotIn(leak, preview)
+            self.assertNotIn(leak, render(report).split("<pre>")[1].split("</pre>")[0])
+        self.save(status="completed", exit_code=0, env_overrides={"TOKEN": "ab"},
+                  stdout_base64=base64.b64encode(b"prefixabsuffix").decode())
+        stream = build_report(self.source, True)["runs"][0]["stages"][0]["stdout"]
+        self.assertNotIn("preview", stream)
+
+    def test_null_evidence_is_distinct_from_absence(self):
+        for stage, expected in ((dict(status="timeout", exit_code=None), "observed"),
+                                (dict(status="timeout"), "inconclusive")):
+            self.save(kind="audit", outcome="install_timeout", install=stage,
+                      execute=dict(status="skipped"),
+                      diagnostics=[dict(status="observed", evidence=["install.exit_code"])])
+            self.assertEqual(build_report(self.source)["diagnostics"][0]["status"], expected)
+
+    def test_contradictory_reports(self):
+        self.save(status="timeout", exit_code=0)
+        self.assertEqual(build_report(self.source)["outcome"], "inconclusive")
+        self.save(kind="audit", outcome="success", install=dict(status="completed", exit_code=0),
+                  execute=dict(status="completed", exit_code=1))
+        report = build_report(self.source)
+        self.assertEqual(report["outcome"], "inconclusive")
+        self.assertIn("inconclusive", render(report))
+
+    def test_prefix_hash_is_labeled(self):
+        self.save(status="completed", exit_code=0, stdout_base64="YQ==", stderr_base64="",
+                  error=None, duration_seconds=0.1, max_output_bytes=1,
+                  stdout_truncated=True, stderr_truncated=False)
+        report = build_report(self.source)
+        stream = report["runs"][0]["stages"][0]["stdout"]
+        self.assertEqual(stream["sha256"], hashlib.sha256(b"a").hexdigest())
+        self.assertTrue(stream["capture_truncated"])
+        self.assertIn("Capture truncated", render(report))
+        self.assertNotIn("preview", build_report(self.source, True)["runs"][0]["stages"][0]["stdout"])
         self.assertFalse(self.machine.exists())

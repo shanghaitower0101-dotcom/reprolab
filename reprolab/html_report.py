@@ -80,6 +80,8 @@ def render(report: dict) -> str:
                     continue
                 parts.append(f"<small>{key} · {stream['bytes']} bytes · SHA-256 "
                              f"<code>{show(stream['sha256'])}</code></small><br>")
+                if stream["capture_truncated"]:
+                    parts.append("<p>Capture truncated. The hash covers only the retained prefix.</p>")
                 if "preview" in stream:
                     parts.append(f"<pre>{show(stream['preview'])}</pre>")
                     if stream["truncated"]:

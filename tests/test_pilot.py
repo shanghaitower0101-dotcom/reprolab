@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from reprolab import pilot
+from reprolab.__main__ import main
 from reprolab.pilot_stats import extract, read_json, reduce_experiment, summarize
 
 
@@ -18,12 +19,42 @@ def dataset():
 def pair(data, mode, factor, result):
     for index in (1, 2):
         run = data["runs"].setdefault(f"{index}-{mode}", {})
+        if result == "skipped":
+            run[factor] = {"result": result}
+            continue
         run[factor] = {"result": result, "baseline_group": 1,
                        "trial_group": 1 if result == "unchanged" else 2,
                        "overhead_ms": 10 * index}
 
 
 class PilotStatistics(unittest.TestCase):
+    def test_cross_factor_baseline_and_invalid_exclusions(self):
+        data = read_json(Path("docs/pilot-observations.json"))
+        for key in ("1-sensitive", "2-sensitive"):
+            data["runs"][key]["cwd"]["baseline_group"] = 99
+        with self.assertRaises(ValueError):
+            summarize(data)
+        data = read_json(Path("docs/pilot-observations.json"))
+        run = data["runs"]["1-sensitive"]
+        run["env"]["trial_group"] = run["cwd"]["trial_group"]
+        with self.assertRaises(ValueError):
+            summarize(data)
+        for row in (None, {}, {"result": "skipped", "overhead_ms": 5},
+                    {"result": "unchanged"}, {"result": "unscored"}):
+            bad = dataset()
+            bad["runs"]["1-robust"] = {"cwd": row}
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                summarize(bad)
+
+    def test_ordered_trials_allow_gaps_only(self):
+        record = dict(kind="experiment", schema_version=1, selected=["cwd", "unset", "env"],
+                      trials=[{"id": "env"}, {"id": "cwd"}])
+        with self.assertRaises(ValueError):
+            reduce_experiment(record, "robust", record["selected"], [], set())
+        record["trials"].reverse()
+        rows = reduce_experiment(record, "robust", record["selected"], [], set())
+        self.assertEqual(rows["unset"]["result"], "missing")
+
     def test_mixed_ground_truth(self):
         data = dataset()
         pair(data, "sensitive", "cwd", "execution_failure")  # TP
@@ -89,6 +120,23 @@ class PilotStatistics(unittest.TestCase):
 
 
 class PilotCollection(unittest.TestCase):
+    def test_infrastructure_exit_and_retry(self):
+        self.enterContext(patch.object(sys, "argv", ["reprolab", "pilot", "collect", str(self.raw)]))
+        with patch.object(pilot.docker, "inspect_image", side_effect=pilot.docker.DockerError("offline")):
+            self.assertEqual(main(), 125)
+        self.assertFalse(self.raw.exists())
+        self.run_experiment.assert_not_called()
+
+    def test_manifest_hash_mismatch(self):
+        self.run_experiment.return_value = {"outcome": "infrastructure_error"}
+        pilot.collect(self.raw)
+        path = self.raw / "manifest.json"
+        manifest = read_json(path)
+        manifest["protocol_sha256"] = "0" * 64
+        path.write_text(json.dumps(manifest))
+        with self.assertRaises(ValueError):
+            extract(self.raw)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

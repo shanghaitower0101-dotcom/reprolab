@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 7 are complete within the trusted-fixture scope.
+Milestones 0 through 8 are complete within the trusted-fixture scope.
 
 ## 0 — Project initialisation
 
@@ -83,4 +83,21 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 - [Protocol](PILOT_PROTOCOL.md) and [research report](PILOT_REPORT.md)
   document six controlled experiments, 21 eligible pairs and three excluded
   version pairs. [Offline regeneration](../README.md#controlled-pilot)
-  reproduced the published aggregate exactly. No further milestones are scheduled.
+  reproduced the published aggregate exactly.
+
+## 8 — Reliability hardening
+
+- Drain both output streams with configurable byte limits. Preserve the retained
+  prefixes and truncation flags. Kill the Linux process group on timeout and
+  verify cleanup of a descendant holding the output pipes.
+- Check Docker isolation before startup, validate stage results, probe interpreter
+  versions and reconcile an uncertain container creation with bounded retries.
+- Prevent incomplete comparisons and contradictory success claims. Preserve
+  observed timeout findings across JSON and HTML and test overlapping redactions.
+- Track AST aliases by scope. Return 125 for pilot infrastructure failures.
+- Validate protocol identity, trial ordering and baseline groups. Regenerate
+  the original published statistics byte for byte from both historical sources.
+  See [verification](PROGRESS.md) and [usage](../README.md).
+
+No further milestones are scheduled. General repository execution remains
+outside the trusted-fixture scope.

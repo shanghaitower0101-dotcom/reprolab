@@ -132,5 +132,31 @@
   exercise local aggregation, CLI errors and simulated collection behavior.
   The live pilot was separate from automated testing.
 
-All planned milestones are complete. Cross-version behavior, independent
-real-world sampling and safety for untrusted repositories remain unverified.
+## Milestone 8 complete — Reliability hardening
+
+- The [runner](../reprolab/runner.py) retains a bounded prefix of each stream,
+  records truncation and signals the Linux process group on timeout.
+  Docker transport has a separate bound. Inspected controls are checked before
+  startup, interpreter versions are probed and uncertain creation triggers
+  delayed cleanup checks. Invalid stage evidence cannot establish success.
+- Comparisons require complete evidence. Reports distinguish missing fields
+  from null timeout exits, flag contradictions and handle overlapping redactions.
+  Static guidance tracks scoped aliases and shadowing. Docker preflight errors
+  during pilot collection now return 125.
+- Checked the protocol hash, trial order and baseline identities. Replayed the
+  original private records and published observations through the CLI without
+  recollecting the pilot. Both produced the same [published summary](pilot-summary.json)
+  byte for byte, SHA-256
+  `3c11e4c6880c8db6bf1a4fde4750858094bc134c6eefa98d431778cb6a93c59e`.
+  All 21 eligible pairs and three skipped pairs remain unchanged. Both original
+  timeout findings retained observed status in JSON and HTML.
+- Ubuntu WSL ran `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`.
+  All 102 tests passed in 71.989 seconds with no skips, including 14 real Docker
+  tests. The suite exercises large dual-stream output, descendant termination,
+  timeout reporting, malformed evidence and isolation. Delayed creation and
+  mismatched alternate interpreter versions were simulated.
+
+The approved image still has only one Python minor. Detached processes can
+escape local group cleanup. Docker outages can prevent verified removal.
+Redaction remains best effort. Independent sampling and execution of untrusted
+repositories remain outside the verified scope.

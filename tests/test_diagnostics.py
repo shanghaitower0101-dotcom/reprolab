@@ -12,6 +12,39 @@ from reprolab.guidance import analyze
 
 
 class GuidanceTests(unittest.TestCase):
+    def test_nested_aliases_and_unrelated_parameters(self):
+        source = """open('config')
+def outer():
+    from pathlib import Path as P
+    def child():
+        P('local').read_text()
+    def shadow(P, open):
+        P('wrong').read_text()
+        open('wrong')
+def unrelated(open):
+    P('undefined').read_text()
+    open('wrong')
+"""
+        self.assertEqual([x["line"] for x in analyze(source, "x")["hints"]], [1, 5])
+
+    def test_uncertain_bindings_and_class_scope(self):
+        source = """import pathlib as p
+def f():
+    p.Path('before-local').read_text()
+    p = other
+class Example:
+    open = other
+    def method(self):
+        open('file')
+if flag:
+    from pathlib import Path as Maybe
+Maybe('ambiguous').read_bytes()
+lambda open: open('shadowed')
+p.Path('ok').read_bytes()
+"""
+        self.assertEqual([x["line"] for x in analyze(source, "x")["hints"]], [8, 13])
+        self.assertEqual(analyze("from x import *\nopen('x')", "x")["hints"], [])
+
     def test_static_cli_never_executes(self):
         with tempfile.TemporaryDirectory() as tmp:
             marker = Path(tmp) / "executed"

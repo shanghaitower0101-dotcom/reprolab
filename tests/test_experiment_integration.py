@@ -29,6 +29,13 @@ class ExperimentIntegration(unittest.TestCase):
             raw = output.read_text()
             self.assertNotIn("not-for-records", raw)
             record = json.loads(raw)
+            if any(t["finding"] == "timeout" for t in record["trials"]):
+                machine, page = Path(directory) / "report.json", Path(directory) / "report.html"
+                subprocess.run([sys.executable, "-m", "reprolab", "report", output,
+                                "--json", machine, "--html", page], check=True, capture_output=True)
+                findings = json.loads(machine.read_text())["diagnostics"]
+                self.assertIn(("EXP004", "observed"), [(d["rule_id"], d["status"]) for d in findings])
+                self.assertIn("EXP004 · observed", page.read_text())
         self.assertEqual(record["kind"], "experiment")
         self.assertEqual(record["schema_version"], 1)
         self.assertIn(record["outcome"], result.stdout)

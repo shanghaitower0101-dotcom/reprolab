@@ -1,5 +1,7 @@
 """Explain observed outcomes separately from possible causes."""
 
+from .records import valid_result
+
 
 def audit_findings(record: dict) -> list[dict]:
     outcome = record["outcome"]
@@ -44,6 +46,8 @@ def experiment_findings(record: dict) -> list[dict]:
         expected = {"execution_failure": "execute_failed", "timeout": "execute_timeout",
                     "changed_output": "success"}
         if (not run or result not in expected or run.get("outcome") != expected[result]
+                or any(not valid_result(audit.get(stage))
+                       for audit in (baseline, repeat, run) for stage in ("install", "execute"))
                 or run.get("install", {}).get("exit_code") != 0
                 or not run.get("execute", {}).get("status")
                 or not trial.get("changed_fields")):

@@ -1,4 +1,5 @@
 import os
+import select
 import sys
 import tempfile
 import unittest
@@ -7,6 +8,51 @@ from reprolab.runner import run_command
 
 
 class RunnerTests(unittest.TestCase):
+    def test_bounded_capture_drains_both_streams(self):
+        script = ("import os\nfor i in range(256):\n"
+                  " os.write(1, b'x'*16384)\n os.write(2, b'y'*16384)")
+        result = run_command([sys.executable, "-c", script], max_output_bytes=127)
+        self.assertEqual(result.exit_code, 0)
+        self.assertEqual((result.stdout, result.stderr), (b"x"*127, b"y"*127))
+        self.assertTrue(result.stdout_truncated and result.stderr_truncated)
+
+    def test_exact_limit_zero_and_invalid_limits(self):
+        command = [sys.executable, "-c", "print('abc')"]
+        exact = run_command(command, max_output_bytes=4)
+        self.assertFalse(exact.stdout_truncated)
+        empty = run_command(command, max_output_bytes=0)
+        self.assertTrue(empty.stdout_truncated)
+        self.assertFalse(empty.stderr_truncated)
+        self.assertEqual(empty.stdout, b"")
+        for value in (True, "4", -1, 2**25):
+            with self.subTest(value=value), self.assertRaises((TypeError, ValueError)):
+                run_command(command, max_output_bytes=value)
+
+    def test_timeout_kills_descendant_and_reaps_parent(self):
+        script = """import os, time
+child = os.fork()
+if child:
+    print(child, flush=True)
+    os._exit(0)
+time.sleep(8)
+"""
+        result = run_command([sys.executable, "-c", script], timeout=1)
+        self.assertEqual(result.status, "timeout")
+        # The grandchild held the pipes open after its parent exited.
+        try:
+            fd = os.pidfd_open(int(result.stdout))
+        except ProcessLookupError:
+            return
+        try:
+            self.assertTrue(select.select([fd], [], [], 2)[0])
+        finally:
+            os.close(fd)
+
+    def test_timeout_after_closing_pipes(self):
+        script = "import os,time; os.close(1); os.close(2); time.sleep(5)"
+        self.assertEqual(run_command([sys.executable, "-c", script], timeout=0.5).status,
+                         "timeout")
+
     def test_success(self):
         command = [sys.executable, "-c", "import sys; assert sys.stdin.read() == ''"]
         result = run_command(command)

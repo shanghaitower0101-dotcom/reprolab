@@ -15,7 +15,7 @@ from .pilot import pilot_cli
 from .docker import DockerError
 from .records import write_json, write_record, write_text
 from .reports import build_report
-from .runner import run_command
+from .runner import DEFAULT_LIMIT, run_command
 
 
 def override(value: str) -> tuple[str, str]:
@@ -131,6 +131,8 @@ def main() -> int:
     run.add_argument("--env", action="append", type=override, default=[],
                      metavar="KEY=VALUE", help="repeat to override variables, last value wins")
     run.add_argument("--timeout", type=float, default=30.0, help="seconds (default 30)")
+    run.add_argument("--max-output-bytes", type=int, default=DEFAULT_LIMIT,
+                     help="retained bytes per stream, 0 to 16777216 (default 1048576)")
     run.add_argument("--record", type=Path, metavar="FILE", help="create a new JSON record")
 
     argv = sys.argv[1:]
@@ -146,7 +148,10 @@ def main() -> int:
             return 2
         except KeyboardInterrupt:
             return 130
-        except (OSError, ValueError, DockerError, RecursionError) as exc:
+        except DockerError as exc:
+            print(f"Pilot infrastructure error: {exc}", file=sys.stderr)
+            return 125
+        except (OSError, ValueError, RecursionError) as exc:
             print(f"Pilot error: {exc}", file=sys.stderr)
             return 2
     if options.action == "report":
@@ -176,7 +181,8 @@ def main() -> int:
     env = dict(options.env)
     cwd = os.path.realpath(options.cwd if options.cwd is not None else ".")
     try:
-        result = run_command(command, timeout=options.timeout, cwd=options.cwd, env=env)
+        result = run_command(command, timeout=options.timeout, cwd=options.cwd, env=env,
+                             max_output_bytes=options.max_output_bytes)
     except ValueError as exc:
         run.error(str(exc))
 
@@ -188,6 +194,8 @@ def main() -> int:
         if data:
             # Escape terminal controls while keeping the original bytes in the record.
             print(f"{label}: {data.decode('utf-8', errors='backslashreplace')!r}")
+        if getattr(result, label + "_truncated"):
+            print(f"{label} truncated at {result.max_output_bytes} bytes", file=sys.stderr)
 
     if options.record:
         try:

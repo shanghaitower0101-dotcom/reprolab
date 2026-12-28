@@ -7,6 +7,7 @@ from pathlib import Path
 from .audit import load_inputs, run_audit
 from .diagnostics import experiment_findings
 from .guidance import analyze
+from .records import stage_outcome, valid_result
 
 
 BASELINE = {
@@ -46,19 +47,38 @@ INFRA = {"infrastructure_error", "cleanup_failed"}
 EVIDENCE = ("status", "exit_code", "stdout_base64", "stderr_base64", "error")
 
 
+def comparable(run):
+    return (isinstance(run.get("image"), dict) and run["image"].get("id")
+            and isinstance(run.get("isolation"), dict) and run["isolation"]
+            and isinstance(run.get("container_runtime"), dict) and run["container_runtime"].get("python")
+            and run.get("fixture_sha256")
+            and isinstance(run.get("cleanup"), dict) and run["cleanup"].get("status") == "absent"
+            and all(valid_result(run.get(step)) for step in ("install", "execute")))
+
+
 def compare(baseline: dict, trial: dict) -> dict:
     """Base64 is canonical in our records, so equality compares exact captured bytes."""
     changes = [
         f"{step}.{field}" for step in ("install", "execute") for field in EVIDENCE
-        if baseline[step].get(field) != trial[step].get(field)
+        if isinstance(baseline.get(step), dict) and isinstance(trial.get(step), dict)
+        and baseline[step].get(field) != trial[step].get(field)
     ]
-    outcome = trial["outcome"]
-    if outcome in INFRA:
+    outcome = trial.get("outcome")
+    if not isinstance(outcome, str):
+        finding = "inconclusive"
+    elif outcome in INFRA:
         finding = "infrastructure_failure"
-    elif outcome == "interrupted" or any(
-        baseline[key] != trial[key] for key in ("image", "isolation", "fixture_sha256",
-                                                 "container_runtime")
-    ):
+    elif (baseline.get("outcome") != "success" or outcome == "interrupted" or any(
+        baseline.get(key) is None or baseline.get(key) != trial.get(key)
+        for key in ("image", "isolation", "fixture_sha256", "container_runtime")
+    )):
+        finding = "inconclusive"
+    elif not comparable(baseline) or not comparable(trial):
+        return {"finding": "inconclusive", "changed_fields": changes,
+                "reason": "Missing, invalid or truncated stage evidence"}
+    elif (baseline["install"]["exit_code"] != 0 or baseline["execute"]["exit_code"] != 0
+          or trial["install"]["exit_code"] != 0
+          or outcome != stage_outcome("execute", trial["execute"])):
         finding = "inconclusive"
     elif any(field.startswith("install.") for field in changes):
         # Perturbations are applied after installation, so this is a confounder.

@@ -18,12 +18,42 @@ CONFIG = Path("fixtures/sensitive.json")
 def sample():
     stage = {"exit_code": 0, "status": "completed", "stdout_base64": "",
              "stderr_base64": "", "error": None, "duration_seconds": 0.05}
-    return {"image": {"id": "fixed"}, "fixture_sha256": "fixture", "isolation": {},
-            "container_runtime": {"alternate_python": []}, "outcome": "success",
+    return {"image": {"id": "fixed"}, "fixture_sha256": "fixture", "isolation": {"NetworkMode": "none"},
+            "container_runtime": {"alternate_python": [], "python": "3.12.16"}, "outcome": "success",
+            "cleanup": {"status": "absent"},
             "install": stage.copy(), "execute": stage.copy()}
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_incomplete_evidence_cannot_match_or_establish_a_difference(self):
+        for key in ("cleanup", "fixture_sha256", "image", "isolation", "container_runtime"):
+            run = sample()
+            del run[key]
+            self.assertEqual(compare(run, run)["finding"], "inconclusive")
+        for bad in ({"stdout_base64": "!"}, {"exit_code": False},
+                    {"status": "timeout"}, {"duration_seconds": -1},
+                    {"stdout_truncated": True, "max_output_bytes": 0, "stderr_truncated": False}):
+            run = sample()
+            run["execute"].update(bad)
+            with self.subTest(bad=bad):
+                self.assertEqual(compare(run, run)["finding"], "inconclusive")
+                self.assertEqual(compare(sample(), run)["finding"], "inconclusive")
+        for key in ("stdout_base64", "exit_code", "error", "status", "duration_seconds"):
+            run = sample()
+            del run["install"][key]
+            with self.subTest(key=key):
+                self.assertEqual(compare(run, run)["finding"], "inconclusive")
+
+    @patch("reprolab.experiments.run_audit")
+    def test_repeated_prefix_does_not_establish_stability(self, run):
+        data = sample()
+        data["execute"].update(max_output_bytes=0, stderr_truncated=True, stdout_truncated=False)
+        run.return_value = data
+        record = experiment(CONFIG, ["cwd"])
+        self.assertEqual(record["outcome"], "unstable_baseline")
+        self.assertEqual(record["diagnostics"][0]["status"], "inconclusive")
+        self.assertEqual(run.call_count, 2)
+
     def test_ignores_duration_but_preserves_binary_differences(self):
         baseline = sample()
         trial = sample()

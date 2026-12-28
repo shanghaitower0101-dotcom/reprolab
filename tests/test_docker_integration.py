@@ -44,10 +44,11 @@ class DockerIntegration(unittest.TestCase):
                     deadline = time.monotonic() + 30
                     while time.monotonic() < deadline and proc.poll() is None:
                         names = self.containers() - before
-                        if names and "fixture.py sleep" in subprocess.run(
+                        if names and any(line.split()[1:] == ["python", "fixture.py", "sleep"]
+                                         for line in subprocess.run(
                             ["docker", "top", next(iter(names)), "-eo", "pid,args"],
                             text=True, timeout=10, capture_output=True,
-                        ).stdout:
+                        ).stdout.splitlines()):
                             proc.send_signal(signal.SIGTERM)
                             break
                         time.sleep(0.2)
@@ -85,6 +86,15 @@ class DockerIntegration(unittest.TestCase):
         self.assertEqual(record["execute"]["status"], "skipped")
         self.assertEqual(record["execute"]["reason"], "install_failed")
 
+    def test_capture_limit_is_separate_from_transport(self):
+        script = "import os; os.write(1,b'a'*2000000); os.write(2,b'b'*2000000)"
+        record = self.perform("success", 0, install=["python", "-V"],
+                              execute=["python", "-c", script], max_output_bytes=1024)
+        stage = record["execute"]
+        for name, value in (("stdout", b"a"), ("stderr", b"b")):
+            self.assertTrue(stage[name + "_truncated"])
+            self.assertEqual(base64.b64decode(stage[name + "_base64"]), value * 1024)
+
     def test_execution_failed(self):
         record = self.perform("execution-failure", 1)
         self.assertEqual(record["outcome"], "execute_failed")
@@ -107,10 +117,10 @@ class DockerIntegration(unittest.TestCase):
         # Shorten only the outer deadline. Both the client and workload are real.
         original = docker.run_command
 
-        def shorten(command, *, timeout):
+        def shorten(command, *, timeout, **kwargs):
             if command[-2:] == ["fixture.py", "sleep"]:
                 timeout = 1
-            return original(command, timeout=timeout)
+            return original(command, timeout=timeout, **kwargs)
 
         config = json.loads(Path("fixtures/timeout.json").read_text())
         config.update(install=["python", "-V"], execute_timeout=45)

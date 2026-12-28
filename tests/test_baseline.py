@@ -160,4 +160,15 @@ class BaselineTests(unittest.TestCase):
         response = self.cli("--", sys.executable, "-c", "print('hello')")
         self.assertEqual(response.returncode, 0)
         self.assertIn("hello", response.stdout)
+
+    def test_cli_capture_limit(self):
+        response = self.cli("--record", self.path, "--max-output-bytes", "3", "--",
+                            sys.executable, "-c", "print('abc')")
+        self.assertEqual(response.returncode, 0)
+        self.assertIn("stdout truncated", response.stderr)
+        result = self.record()
+        self.assertTrue(result["stdout_truncated"])
+        self.assertFalse(result["stderr_truncated"])
+        self.assertEqual(result["max_output_bytes"], 3)
+        self.assertEqual(base64.b64decode(result["stdout_base64"]), b"abc")
         self.assertIn("Exit code: 0", response.stdout)

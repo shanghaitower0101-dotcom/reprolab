@@ -9,7 +9,8 @@ from pathlib import Path
 from . import docker
 from .diagnostics import audit_findings
 from .guidance import analyze
-from .records import host_metadata
+from .records import host_metadata, unique_object, valid_result
+from .runner import DEFAULT_LIMIT
 
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
@@ -17,10 +18,13 @@ TRUSTED = ("demo.py", "assumptions.py")
 
 
 def load_config(path: Path) -> dict:
-    config = json.loads(path.read_text(encoding="utf-8"))
+    config = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     keys = {"image", "fixture", "install", "execute", "install_timeout", "execute_timeout"}
-    if not isinstance(config, dict) or set(config) != keys:
-        raise ValueError(f"expected exactly {sorted(keys)}")
+    if not isinstance(config, dict) or set(config) - {"max_output_bytes"} != keys:
+        raise ValueError(f"expected {sorted(keys)} and optional max_output_bytes")
+    limit = config.get("max_output_bytes", DEFAULT_LIMIT)
+    if type(limit) is not int or not 0 <= limit <= DEFAULT_LIMIT:
+        raise ValueError("max_output_bytes must be between 0 and 1048576")
     if config["image"] != docker.IMAGE or config["fixture"] not in TRUSTED:
         raise ValueError(f"expected {docker.IMAGE} and a bundled fixture in {TRUSTED}")
     for step in ("install", "execute"):
@@ -88,10 +92,22 @@ def run_audit(config: dict, fixture: str, *, context: dict | None = None,
             settings = context if step == "execute" else None
             if settings is not None:
                 current["context"] = settings
-            current.update(docker.stage(name, current["command"], current["timeout_seconds"],
-                                        context=settings))
+                if current["command"][0] in ("python", "python3"):
+                    runtime = record["container_runtime"]
+                    version = runtime["python"]
+                    if settings["interpreter"] != "/usr/local/bin/python":
+                        version = runtime.get("verified_versions", {}).get(settings["interpreter"])
+                        if not version:
+                            raise docker.DockerError("Unverified interpreter")
+                    settings = dict(settings, python_version=version)
+            result = docker.stage(name, current["command"], current["timeout_seconds"],
+                                  context=settings,
+                                  max_output_bytes=config.get("max_output_bytes", DEFAULT_LIMIT))
+            if not valid_result(result, complete=False):
+                raise docker.DockerError("Inconsistent target result")
+            current.update(result)
             current = None
-            if record[step]["exit_code"] != 0:
+            if record[step]["status"] != "completed" or record[step]["exit_code"] != 0:
                 suffix = "timeout" if record[step]["status"] == "timeout" else "failed"
                 record["outcome"] = f"{step}_{suffix}"
                 break
@@ -107,10 +123,10 @@ def run_audit(config: dict, fixture: str, *, context: dict | None = None,
     finally:
         if attempted:
             try:
-                record["cleanup"] = docker.cleanup(name)
+                record["cleanup"] = docker.cleanup(name, uncertain="container_id" not in record)
             except KeyboardInterrupt:
                 record["outcome"] = "interrupted"
-                record["cleanup"] = docker.cleanup(name)
+                record["cleanup"] = docker.cleanup(name, uncertain="container_id" not in record)
     if record["execute"]["status"] == "skipped":
         record["execute"]["reason"] = record["outcome"]
     if record["cleanup"]["status"] == "failed":

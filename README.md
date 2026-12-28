@@ -4,7 +4,7 @@ ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Milestones 1–7 complete.** Inspect Python syntax, run local commands, audit
+**Milestones 1–8 complete.** Inspect Python syntax, run local commands, audit
 trusted fixtures, compare fresh Docker runs and reproduce the controlled pilot.
 The [research report](docs/PILOT_REPORT.md) covers one synthetic source file.
 General repository audits remain out of scope.
@@ -65,8 +65,10 @@ by mode and factor, exclusion reasons and timing. Undefined rates are null.
 Collection stops on infrastructure or cleanup errors (exit 125) and preserves
 finished records. Invalid input or existing destinations give exit 2.
 Aggregation counts missing experiment files or trials as missing observations.
-Malformed evidence, duplicate identities and unexpected JSON files in a raw
-directory are rejected. The compact data can reproduce counts but cannot
+The raw reader checks the pinned protocol hash, trial order, effective isolation,
+baseline agreement, comparison results and duplicate identities. Missing slots
+remain missing. Compact observations must use a single baseline group per run
+across all scored trials. Compact data can reproduce counts but cannot
 authenticate the source records. New collections will have different timings.
 
 ## Offline reports
@@ -87,10 +89,13 @@ an input or file error. Output files use exclusive creation with owner-only
 permissions on Linux. A write failure can leave a partial output.
 
 The reports omit command lines, environment maps, raw error strings and
-captured text by default. Retain the original private record for lossless
-evidence. Add `--preview` to include up to 2,000 characters per nonempty
+captured text by default. Retain the original private record for the captured
+bytes. Add `--preview` to include up to 2,000 characters per nonempty
 stream, with invalid UTF-8 bytes escaped. Previews mask explicit environment
-values and common credential assignments. Redaction is best effort and can
+values and common credential assignments together. Overrides shorter than
+four characters match whole tokens. A short value under a recognized
+credential name suppresses the stage previews. Streams cut by the capture
+limit have no preview, because a secret may be incomplete. Redaction is best effort and can
 miss arbitrary secrets or mask ordinary text. Review free text, hashes and
 previews before sharing. HTML escapes record text and uses no scripts.
 
@@ -108,14 +113,16 @@ versions, invalid JSON and malformed structural fields produce CLI errors.
 | `output_previews` | Boolean indicating preview mode |
 | `runs[]` | Source reference, outcome and ordered stages. Docker runs include image ID, digest and cleanup status. |
 | `runs[].stages[]` | Reference, recorded status, outcome, integer exit code, duration and timeout in seconds, reason and stdout/stderr objects |
-| `stdout`, `stderr` | Byte count and SHA-256 of decoded bytes, optional preview and truncation flag, or a decoding error |
+| `stdout`, `stderr` | Byte count and SHA-256 of retained bytes, `capture_truncated`, optional preview and preview-only `truncated` flag, or a decoding error |
 | `trials[]` | Reference, ID, factor, comparison finding, skip reason and changed field names in execution order |
 | `diagnostics[]` | Rule ID, status, optional trial, observation, hypothesis, suggestion and evidence paths. Missing references mark a finding inconclusive. |
 | `guidance[]` | Static rule ID, line, suggested trial, observation and suggestion where available |
 
 References use source fields and zero-based indices, for example
 `trials[0].audit.execute.exit_code`. The root baseline uses `$`.
-Reports preserve recorded judgments and cannot verify a record's authenticity.
+Reports treat an explicit null timeout exit code as present. Contradictory
+stage results and unsupported comparisons are marked inconclusive. The source
+hash identifies the input bytes and cannot authenticate a record.
 
 ## AST guidance and diagnostics
 
@@ -150,7 +157,9 @@ check. Possible explanations are labeled `hypothesis`. Unchanged trials
 retain their comparison evidence without generating a diagnostic.
 
 The parser checks the whole file, including functions that never run. It
-does not resolve dynamic paths, arbitrary wrappers or all name bindings.
+tracks local aliases, parameters and nested scopes, conservatively skipping
+ambiguous imports and comprehensions. It cannot resolve dynamic paths,
+arbitrary wrappers or all name bindings.
 For example, both control programs share a source file with relative reads.
 Only the sensitive program failed in the verified directory trial. A single
 variation cannot establish the cause or prove a defect.
@@ -185,7 +194,9 @@ beside its script, uses a default profile and reads the selected input.
 | `python-version` | Image Python via `/usr/local/bin/python` | Select another available Python minor or record a skip |
 
 The version check looks for other versioned Python 3.10–3.15 executables on
-the image PATH. It applies to commands starting with `python` or `python3`
+the image PATH. It probes their reported versions, rejects aliases to the
+same minor and checks the selected version through the execution PATH before
+launch. It applies to commands starting with `python` or `python3`
 using a private directory of interpreter links. The approved image provided
 only Python 3.12 during verification. No additional image or interpreter
 is downloaded. The path trial combines spaces and Unicode in one pathname,
@@ -202,7 +213,9 @@ the variations. An interruption, infrastructure error or cleanup failure
 stops further work and preserves the remaining selections as skipped.
 
 The comparison checks stage status, exit code, errors and both byte streams
-using their canonical Base64 representations. It ignores durations and
+using their canonical Base64 representations. Missing, invalid or truncated
+stage evidence makes comparisons inconclusive, even for identical prefixes.
+An inconclusive baseline repeat blocks trials. Comparison ignores durations and
 unique container identifiers. The findings are observations for the tested
 commands. Two matching baselines cannot rule out intermittent behavior.
 
@@ -263,7 +276,9 @@ Only the specified image tag and bundled [demo.py](fixtures/demo.py) or
 [assumptions.py](fixtures/assumptions.py) are accepted. The fixture name
 is relative to ReproLab's fixtures directory.
 Both commands are argument arrays run directly in `/tmp`. Each timeout must
-be positive and at most 300 seconds. No extra configuration keys are allowed.
+be positive and at most 300 seconds. The only optional key is
+`max_output_bytes`, an integer from 0 through 1048576 per stream per stage
+(default 1048576). This limit also applies to experiment configurations.
 
 The [audit engine](reprolab/audit.py) checks the daemon and resolves the tag
 to a local image ID and repository digest. The [Docker backend](reprolab/docker.py)
@@ -305,18 +320,21 @@ elapsed time, error, outcome and cleanup. A cleanup failure preserves
   no new privileges and Docker's default security profiles. Its root is
   read-only. Disposable storage includes a 96 MiB noexec tmpfs at `/tmp`
   and 8 MiB shared memory. Limits are one CPU, 256 MiB memory with no extra
-  swap and 64 processes.
+  swap and 64 processes. Before startup the backend checks the inspected
+  configuration against the expected controls. Differences stop the audit.
+  The host rejects malformed stage responses or truncated Docker transport.
 - Stage timeouts run inside the container. The host allows another ten seconds
   for Docker transport. A failed client triggers forced container removal,
   including volumes. ReproLab checks all containers with the audit label,
-  retries if needed and reports `absent`, `failed` or `not_required`.
+  retries if needed and reports `absent`, `failed` or `not_required`. When
+  creation is uncertain, it polls for the unique label before removal.
 - A finite PID 1 lifetime (both timeouts plus 90 seconds) and automatic removal
   provide a fallback for started containers. A killed host process, daemon
   outage or interrupted creation can prevent cleanup or record writing.
   Check `docker ps -a --filter label=reprolab.audit` for leftovers.
 - **Trusted inputs only.** Docker shares a kernel and daemon access is highly
   privileged. Commands can change shared temporary state within an audit.
-  Output is buffered in memory. These controls cannot establish safety for
+  Captured prefixes are held in memory. These controls cannot establish safety for
   arbitrary repositories, and a successful sample run cannot prove general
   reproducibility. The image tag may change between audits. Compare recorded IDs.
 
@@ -328,13 +346,15 @@ is required. Choose a fresh record filename for each run.
 ```bash
 python3 -m reprolab run --help
 python3 -m reprolab run --cwd /tmp --env MODE=demo --env LABEL="two words" \
-  --timeout 5 --record baseline.json -- python3 -c 'import os; print(os.getcwd(), os.environ["LABEL"])'
+  --timeout 5 --max-output-bytes 4096 --record baseline.json -- python3 -c 'import os; print(os.getcwd(), os.environ["LABEL"])'
 ```
 
 Everything after the first `--` is passed directly as the command and its
 arguments. Quote spaces in your invoking shell. Repeat `--env KEY=VALUE`
 as needed. Empty values and additional equals signs are preserved. The last
-assignment for each key wins. The summary displays escaped output.
+assignment for each key wins. The summary displays escaped output and warns
+about truncated streams. To try a small limit without creating files, run
+`python3 -m reprolab run --max-output-bytes 4 -- python3 -c 'print("abcdef")'`.
 
 | CLI exit | Meaning |
 | --- | --- |
@@ -368,6 +388,13 @@ inherited environment variables, though the child may print them.
 | `target_runtime` | Always null. The target runtime is not probed |
 | `status`, `exit_code`, `duration_seconds`, `error` | Execution result fields below, with JSON null for absent values |
 | `stdout_base64`, `stderr_base64` | Base64 strings containing the exact captured bytes |
+| `max_output_bytes` | Retained bytes per stream, default 1048576, local range 0–16777216 |
+| `stdout_truncated`, `stderr_truncated` | True when bytes were discarded because of the limit |
+
+The three capture fields also appear in new Docker target results. Older v1
+records without them remain readable. A truncated stream contains a prefix.
+Its byte count and hash describe only that prefix. Timeout output is always
+partial and the flags describe limit-related loss only.
 
 Read a record from the same directory with Python.
 
@@ -395,7 +422,7 @@ result = run_command([sys.executable, "-c", "print('hello')"], timeout=5)
 print(result.status, result.exit_code, result.stdout)
 ```
 
-`run_command(command, *, timeout=30.0, cwd=None, env=None)` takes a list of
+`run_command(command, *, timeout=30.0, cwd=None, env=None, max_output_bytes=1048576)` takes a list of
 strings, executable first. The timeout must be positive and at most
 2,147,483.647 seconds to fit Linux poll's millisecond limit.
 Invalid types raise `TypeError`. An empty
@@ -405,7 +432,7 @@ for `env`. Empty paths, empty keys, keys containing `=` and embedded nulls
 are invalid. The child gets a copy of the parent environment with the
 overrides applied. The parent directory and environment stay unchanged.
 
-The frozen `ExecutionResult` records seven fields.
+The frozen `ExecutionResult` records the following fields.
 
 | Field | Meaning |
 | --- | --- |
@@ -415,12 +442,14 @@ The frozen `ExecutionResult` records seven fields.
 | `exit_code` | Actual return code for completed processes, otherwise `None` |
 | `duration_seconds` | Monotonic elapsed time including launch and cleanup |
 | `error` | Operating system error message for launch failures, otherwise `None` |
+| `max_output_bytes`, `stdout_truncated`, `stderr_truncated` | Per-stream capture limit and loss indicators |
 
 A nonzero return code still counts as completed. Commands run directly with
 no shell, inherit the directory and environment by default, and receive EOF on
-standard input. Output is buffered in memory. On timeout, the runner kills
-and waits for the direct child only. Launch and cleanup can take elapsed time
-beyond the timeout. This runner provides no isolation.
+standard input. The Linux runner drains both pipes even after reaching the
+limit. On timeout it signals the new process group and reaps the direct child.
+Descendants that leave the group can survive. Launch and cleanup can take
+elapsed time beyond the timeout. This runner provides no isolation.
 
 ## Run the tests
 
@@ -437,7 +466,7 @@ the following command. Docker or image availability failures then fail tests.
 wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v"
 ```
 
-The [verified run](docs/PROGRESS.md) passed all 79 tests, including 13
+The [verified run](docs/PROGRESS.md) passed all 102 tests, including 14
 real Docker tests. The integration suite uses only trusted fixtures and
 local probes.
 
