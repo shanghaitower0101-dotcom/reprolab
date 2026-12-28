@@ -25,3 +25,6 @@ htmlcov/
 coverage.xml
 .mypy_cache/
 .ruff_cache/
+
+# Private pilot records and local reproductions
+/.pilot/

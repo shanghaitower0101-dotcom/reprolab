@@ -1,0 +1,288 @@
+{
+  "kind": "pilot_observations",
+  "schema_version": 1,
+  "runs": {
+    "1-sensitive": {
+      "cwd": {
+        "result": "execution_failure",
+        "baseline_group": 1,
+        "trial_group": 2,
+        "overhead_ms": 1199.95
+      },
+      "unset": {
+        "result": "execution_failure",
+        "baseline_group": 1,
+        "trial_group": 3,
+        "overhead_ms": 1196.641
+      },
+      "env": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 4,
+        "overhead_ms": 1247.708
+      },
+      "timezone": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 5,
+        "overhead_ms": 1179.134
+      },
+      "path": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 6,
+        "overhead_ms": 1192.248
+      },
+      "permissions": {
+        "result": "execution_failure",
+        "baseline_group": 1,
+        "trial_group": 7,
+        "overhead_ms": 1247.849
+      },
+      "hash-seed": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 8,
+        "overhead_ms": 1210.352
+      },
+      "python-version": {
+        "result": "skipped"
+      }
+    },
+    "1-robust": {
+      "cwd": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1231.337
+      },
+      "unset": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1247.348
+      },
+      "env": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1244.691
+      },
+      "timezone": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1339.685
+      },
+      "path": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1195.133
+      },
+      "permissions": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1295.018
+      },
+      "hash-seed": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1285.635
+      },
+      "python-version": {
+        "result": "skipped"
+      }
+    },
+    "1-wait": {
+      "cwd": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1294.092
+      },
+      "unset": {
+        "result": "timeout",
+        "baseline_group": 10,
+        "trial_group": 11,
+        "overhead_ms": 1237.056
+      },
+      "env": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1232.807
+      },
+      "timezone": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1236.509
+      },
+      "path": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1177.421
+      },
+      "permissions": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1195.2
+      },
+      "hash-seed": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1167.097
+      },
+      "python-version": {
+        "result": "skipped"
+      }
+    },
+    "2-wait": {
+      "cwd": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1179.513
+      },
+      "unset": {
+        "result": "timeout",
+        "baseline_group": 10,
+        "trial_group": 11,
+        "overhead_ms": 1236.008
+      },
+      "env": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1203.297
+      },
+      "timezone": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1189.088
+      },
+      "path": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1324.195
+      },
+      "permissions": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1334.658
+      },
+      "hash-seed": {
+        "result": "unchanged",
+        "baseline_group": 10,
+        "trial_group": 10,
+        "overhead_ms": 1296.705
+      },
+      "python-version": {
+        "result": "skipped"
+      }
+    },
+    "2-robust": {
+      "cwd": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1158.668
+      },
+      "unset": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1170.786
+      },
+      "env": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1199.807
+      },
+      "timezone": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1224.507
+      },
+      "path": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1241.017
+      },
+      "permissions": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1197.901
+      },
+      "hash-seed": {
+        "result": "unchanged",
+        "baseline_group": 9,
+        "trial_group": 9,
+        "overhead_ms": 1212.854
+      },
+      "python-version": {
+        "result": "skipped"
+      }
+    },
+    "2-sensitive": {
+      "cwd": {
+        "result": "execution_failure",
+        "baseline_group": 1,
+        "trial_group": 2,
+        "overhead_ms": 1221.33
+      },
+      "unset": {
+        "result": "execution_failure",
+        "baseline_group": 1,
+        "trial_group": 3,
+        "overhead_ms": 1276.184
+      },
+      "env": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 4,
+        "overhead_ms": 1193.362
+      },
+      "timezone": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 5,
+        "overhead_ms": 1197.952
+      },
+      "path": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 6,
+        "overhead_ms": 1174.047
+      },
+      "permissions": {
+        "result": "execution_failure",
+        "baseline_group": 1,
+        "trial_group": 7,
+        "overhead_ms": 1235.058
+      },
+      "hash-seed": {
+        "result": "changed_output",
+        "baseline_group": 1,
+        "trial_group": 8,
+        "overhead_ms": 1175.145
+      },
+      "python-version": {
+        "result": "skipped"
+      }
+    }
+  }
+}

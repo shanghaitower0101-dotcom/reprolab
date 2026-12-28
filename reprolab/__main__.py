@@ -11,6 +11,8 @@ from .audit import audit
 from .experiments import VARIATIONS, experiment
 from .guidance import analyze
 from .html_report import render
+from .pilot import pilot_cli
+from .docker import DockerError
 from .records import write_json, write_record, write_text
 from .reports import build_report
 from .runner import run_command
@@ -92,6 +94,14 @@ def report_cli(options: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python3 -m reprolab")
     commands = parser.add_subparsers(required=True, dest="action")
+    pilot = commands.add_parser("pilot", help="collect or summarize the controlled pilot")
+    operations = pilot.add_subparsers(required=True, dest="operation")
+    collect = operations.add_parser("collect", help="run trusted Docker trials")
+    collect.add_argument("directory", type=Path, help="new private evidence directory")
+    summary = operations.add_parser("summarize", help="aggregate saved evidence offline")
+    summary.add_argument("source", type=Path, help="raw directory or compact observations JSON")
+    summary.add_argument("--output", type=Path, required=True, help="new statistics JSON")
+    summary.add_argument("--observations", type=Path, help="export compact observations from raw data")
     report = commands.add_parser("report", help="summarize a saved record offline")
     report.add_argument("source", type=Path, help="version 1 baseline, audit or experiment")
     report.add_argument("--json", type=Path, metavar="FILE", help="new JSON report")
@@ -126,6 +136,19 @@ def main() -> int:
     argv = sys.argv[1:]
     boundary = argv.index("--") if "--" in argv else len(argv)
     options = parser.parse_args(argv[:boundary])
+    if options.action == "pilot":
+        if boundary != len(argv):
+            pilot.error("unexpected arguments after --")
+        try:
+            return pilot_cli(options)
+        except (KeyError, TypeError, AttributeError, OverflowError):
+            print("Pilot error: malformed or incomplete evidence", file=sys.stderr)
+            return 2
+        except KeyboardInterrupt:
+            return 130
+        except (OSError, ValueError, DockerError, RecursionError) as exc:
+            print(f"Pilot error: {exc}", file=sys.stderr)
+            return 2
     if options.action == "report":
         if boundary != len(argv):
             report.error("unexpected arguments after --")

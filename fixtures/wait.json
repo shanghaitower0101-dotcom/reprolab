@@ -1,0 +1,8 @@
+{
+  "image": "python:3.12-slim",
+  "fixture": "assumptions.py",
+  "install": ["python", "/tmp/fixture.py", "prepare"],
+  "execute": ["python", "/tmp/fixture.py", "wait"],
+  "install_timeout": 10,
+  "execute_timeout": 1
+}

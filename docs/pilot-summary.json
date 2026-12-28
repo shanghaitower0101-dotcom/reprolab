@@ -1,0 +1,378 @@
+{
+  "kind": "pilot_summary",
+  "schema_version": 1,
+  "experiments": 6,
+  "planned_experiments": 6,
+  "scheduled_slots": 48,
+  "slots": {
+    "execution_failure": 6,
+    "timeout": 2,
+    "changed_output": 8,
+    "unchanged": 26,
+    "infrastructure_failure": 0,
+    "failed_baseline": 0,
+    "unstable": 0,
+    "missing": 0,
+    "inconclusive": 0,
+    "skipped": 6,
+    "unscored": 0
+  },
+  "overall": {
+    "planned": 24,
+    "eligible": 21,
+    "excluded": {
+      "infrastructure_failure": 0,
+      "failed_baseline": 0,
+      "unstable": 0,
+      "missing": 0,
+      "inconclusive": 0,
+      "skipped": 3,
+      "unscored": 0
+    },
+    "outcomes": {
+      "execution_failure": 3,
+      "timeout": 1,
+      "changed_output": 4,
+      "unchanged": 13
+    },
+    "successful": 17,
+    "exact_matches": 21,
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "tn": 13,
+    "detection_fraction": 0.38095238095238093,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_positive_rate": 0.0
+  },
+  "by_factor": {
+    "cwd": {
+      "planned": 3,
+      "eligible": 3,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 0,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 1,
+        "timeout": 0,
+        "changed_output": 0,
+        "unchanged": 2
+      },
+      "successful": 2,
+      "exact_matches": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "detection_fraction": 0.3333333333333333,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "unset": {
+      "planned": 3,
+      "eligible": 3,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 0,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 1,
+        "timeout": 1,
+        "changed_output": 0,
+        "unchanged": 1
+      },
+      "successful": 1,
+      "exact_matches": 3,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "detection_fraction": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "env": {
+      "planned": 3,
+      "eligible": 3,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 0,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 0,
+        "timeout": 0,
+        "changed_output": 1,
+        "unchanged": 2
+      },
+      "successful": 3,
+      "exact_matches": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "detection_fraction": 0.3333333333333333,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "timezone": {
+      "planned": 3,
+      "eligible": 3,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 0,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 0,
+        "timeout": 0,
+        "changed_output": 1,
+        "unchanged": 2
+      },
+      "successful": 3,
+      "exact_matches": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "detection_fraction": 0.3333333333333333,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "path": {
+      "planned": 3,
+      "eligible": 3,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 0,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 0,
+        "timeout": 0,
+        "changed_output": 1,
+        "unchanged": 2
+      },
+      "successful": 3,
+      "exact_matches": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "detection_fraction": 0.3333333333333333,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "permissions": {
+      "planned": 3,
+      "eligible": 3,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 0,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 1,
+        "timeout": 0,
+        "changed_output": 0,
+        "unchanged": 2
+      },
+      "successful": 2,
+      "exact_matches": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "detection_fraction": 0.3333333333333333,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "hash-seed": {
+      "planned": 3,
+      "eligible": 3,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 0,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 0,
+        "timeout": 0,
+        "changed_output": 1,
+        "unchanged": 2
+      },
+      "successful": 3,
+      "exact_matches": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "detection_fraction": 0.3333333333333333,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "python-version": {
+      "planned": 3,
+      "eligible": 0,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 3,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 0,
+        "timeout": 0,
+        "changed_output": 0,
+        "unchanged": 0
+      },
+      "successful": 0,
+      "exact_matches": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "detection_fraction": null,
+      "precision": null,
+      "recall": null,
+      "false_positive_rate": null
+    }
+  },
+  "by_mode": {
+    "sensitive": {
+      "planned": 8,
+      "eligible": 7,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 1,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 3,
+        "timeout": 0,
+        "changed_output": 4,
+        "unchanged": 0
+      },
+      "successful": 4,
+      "exact_matches": 7,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "detection_fraction": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": null
+    },
+    "robust": {
+      "planned": 8,
+      "eligible": 7,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 1,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 0,
+        "timeout": 0,
+        "changed_output": 0,
+        "unchanged": 7
+      },
+      "successful": 7,
+      "exact_matches": 7,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 7,
+      "detection_fraction": 0.0,
+      "precision": null,
+      "recall": null,
+      "false_positive_rate": 0.0
+    },
+    "wait": {
+      "planned": 8,
+      "eligible": 7,
+      "excluded": {
+        "infrastructure_failure": 0,
+        "failed_baseline": 0,
+        "unstable": 0,
+        "missing": 0,
+        "inconclusive": 0,
+        "skipped": 1,
+        "unscored": 0
+      },
+      "outcomes": {
+        "execution_failure": 0,
+        "timeout": 1,
+        "changed_output": 0,
+        "unchanged": 6
+      },
+      "successful": 6,
+      "exact_matches": 7,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 6,
+      "detection_fraction": 0.14285714285714285,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    }
+  },
+  "overhead_ms": {
+    "n": 42,
+    "min": 1158.668,
+    "median": 1217.092,
+    "max": 1339.685
+  }
+}

@@ -113,6 +113,24 @@
   CLI generation, parity, sensitive output, escaping, binary evidence,
   incomplete records, invalid inputs, timeouts, skips and file protection.
 
-## Next — Milestone 7
+## Milestone 7 complete — Controlled empirical pilot
 
-Define the empirical pilot protocol before collecting data.
+- Wrote the [protocol](PILOT_PROTOCOL.md) before the pilot collection.
+  Added the [collector](../reprolab/pilot.py) and [aggregation](../reprolab/pilot_stats.py)
+  using the existing Docker comparison engine. Only trusted fixtures were used.
+- Six real experiments used 54 distinct containers, including 12 baseline
+  runs and 42 variations. All removals were verified. Six version slots
+  were skipped. Both passes agreed on the 21 eligible pairs, with eight
+  positive and 13 negative controls. See the [research report](PILOT_REPORT.md)
+  for limitations and timing.
+- Regenerating the [summary](pilot-summary.json) independently from private
+  records and [compact observations](pilot-observations.json) gave identical
+  bytes. The [quick start](../README.md#evaluator-quick-start) runs offline.
+- Ubuntu WSL ran `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`.
+  All 79 tests passed in 56.117 seconds with zero skips. The 69 existing tests
+  include 13 real Docker integrations. The ten [new tests](../tests/test_pilot.py)
+  exercise local aggregation, CLI errors and simulated collection behavior.
+  The live pilot was separate from automated testing.
+
+All planned milestones are complete. Cross-version behavior, independent
+real-world sampling and safety for untrusted repositories remain unverified.

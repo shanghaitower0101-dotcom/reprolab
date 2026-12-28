@@ -74,13 +74,13 @@ def compare(baseline: dict, trial: dict) -> dict:
     return {"finding": finding, "changed_fields": changes}
 
 
-def experiment(path: Path, selected: list[str] | None = None) -> dict:
+def experiment(path: Path, selected: list[str] | None = None, *, pinned_image: dict | None = None) -> dict:
     config, fixture = load_inputs(path)
     ids = list(dict.fromkeys(selected or VARIATIONS))
     if any(key not in VARIATIONS for key in ids):
         raise ValueError("unknown experiment")
     guidance = analyze(fixture, config["fixture"])
-    baseline = run_audit(config, fixture, context=BASELINE)
+    baseline = run_audit(config, fixture, context=BASELINE, image=pinned_image)
     record = {
         "kind": "experiment", "schema_version": 1, "selected": ids,
         "baseline": baseline, "baseline_repeat": None, "baseline_check": None,

@@ -4,9 +4,70 @@ ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Milestone 6 complete.** Inspect Python syntax, run local commands, audit a trusted
-fixture, compare fresh Docker runs and generate offline JSON and HTML reports.
+**Milestones 1–7 complete.** Inspect Python syntax, run local commands, audit
+trusted fixtures, compare fresh Docker runs and reproduce the controlled pilot.
+The [research report](docs/PILOT_REPORT.md) covers one synthetic source file.
 General repository audits remain out of scope.
+
+## Evaluator quick start
+
+Use Python 3.12 from the project root in Ubuntu WSL. No package installation
+is needed. Choose new filenames on subsequent runs. The first three commands
+work without Docker and verify the published statistics byte for byte.
+
+```bash
+python3 -m reprolab analyze fixtures/assumptions.py
+python3 -m reprolab pilot summarize docs/pilot-observations.json --output regenerated.json
+cmp docs/pilot-summary.json regenerated.json
+```
+
+With the [approved local Docker image](#offline-docker-audit), compare the
+working-directory and profile changes, then open `demo.html` locally.
+
+```bash
+python3 -m reprolab experiment fixtures/sensitive.json --only cwd --only unset --record demo.json
+python3 -m reprolab report demo.json --json demo-report.json --html demo.html
+```
+
+The CLI also supports [local execution](#local-command-line) with baseline
+records and [single Docker audits](#offline-docker-audit) with separate
+setup and execution evidence. See [verification](#run-the-tests) for the full suite.
+
+## Controlled pilot
+
+Read the [protocol](docs/PILOT_PROTOCOL.md) for the source-based expectations,
+selection, isolation, repeat policy, formulas and exclusion criteria. The
+[results](docs/PILOT_REPORT.md) include 21 eligible pairs and three skipped
+Python version pairs. These controls measure comparison behavior on the
+bundled examples. They do not estimate real-world project failure rates.
+
+To repeat collection with the pinned image, use a **new** raw directory.
+The collector refuses a different image identity and never pulls. It writes
+the manifest before the first audit, uses two passes in reversed order,
+and keeps each experiment record separately. See `fixtures/wait.json` for
+the timeout control. The local `.pilot/` directory is ignored by Git.
+
+```bash
+python3 -m reprolab pilot collect .pilot/new-run
+python3 -m reprolab pilot summarize .pilot/new-run --observations .pilot/rows.json --output .pilot/results.json
+python3 -m reprolab pilot summarize .pilot/rows.json --output .pilot/replayed.json
+cmp .pilot/results.json .pilot/replayed.json
+```
+
+Store outputs outside the raw directory. Keep raw records private. The
+[compact dataset](docs/pilot-observations.json) contains only protocol run IDs,
+factor names, comparison results, equality groups and timing residuals.
+Matching group numbers within one dataset represent matching evidence,
+including both stages' captured bytes. Group numbers are local identifiers.
+The [summary](docs/pilot-summary.json) reports scheduled slots, paired metrics
+by mode and factor, exclusion reasons and timing. Undefined rates are null.
+
+Collection stops on infrastructure or cleanup errors (exit 125) and preserves
+finished records. Invalid input or existing destinations give exit 2.
+Aggregation counts missing experiment files or trials as missing observations.
+Malformed evidence, duplicate identities and unexpected JSON files in a raw
+directory are rejected. The compact data can reproduce counts but cannot
+authenticate the source records. New collections will have different timings.
 
 ## Offline reports
 
@@ -376,7 +437,7 @@ the following command. Docker or image availability failures then fail tests.
 wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v"
 ```
 
-The [verified run](docs/PROGRESS.md) passed all 69 tests, including 13
+The [verified run](docs/PROGRESS.md) passed all 79 tests, including 13
 real Docker tests. The integration suite uses only trusted fixtures and
 local probes.
 
@@ -387,7 +448,7 @@ and fail when launched from elsewhere. A successful run on the author's machine
 leaves that dependency invisible. ReproLab aims to make such differences easy
 to reproduce and inspect.
 
-## Planned approach
+## Architecture
 
 - The **Reproducibility Engine** attempts installation and execution in
   a fresh container and records where either step fails.

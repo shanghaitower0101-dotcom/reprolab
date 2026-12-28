@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 6 are complete. The empirical pilot is proposed.
+Milestones 0 through 7 are complete within the trusted-fixture scope.
 
 ## 0 — Project initialisation
 
@@ -80,3 +80,7 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
   outcome categories before data collection. Use appropriately isolated targets.
 - Reproduce counts from saved records and publish denominators, exclusions,
   inconclusive results and limitations alongside the procedure.
+- [Protocol](PILOT_PROTOCOL.md) and [research report](PILOT_REPORT.md)
+  document six controlled experiments, 21 eligible pairs and three excluded
+  version pairs. [Offline regeneration](../README.md#controlled-pilot)
+  reproduced the published aggregate exactly. No further milestones are scheduled.
