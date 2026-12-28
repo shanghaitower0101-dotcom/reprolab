@@ -1,0 +1,32 @@
+{
+  "image": "python:3.12-slim",
+  "project": {
+    "name": "Word ledger",
+    "version": "1.0",
+    "provenance": "ReproLab demonstration only",
+    "root": "ledger",
+    "files": ["install.py", "app/main.py", "app/words.py", "data/notes.txt"]
+  },
+  "install": ["python", "install.py"],
+  "execute": ["python", "/tmp/installed/main.py", "--title", "Reading list"],
+  "cwd": "data",
+  "env": {
+    "LEDGER_INPUT": "/tmp/project/data/notes.txt",
+    "LEDGER_OUTPUT": "/tmp/output",
+    "LEDGER_STYLE": "lower"
+  },
+  "install_timeout": 10,
+  "execute_timeout": 5,
+  "max_output_bytes": 32768,
+  "resources": {"memory_mib": 192, "cpu_percent": 75, "pids": 32},
+  "experiments": {
+    "cwd": {"expected": "unchanged"},
+    "unset": {"key": "LEDGER_STYLE", "expected": "unchanged"},
+    "env": {"key": "LEDGER_STYLE", "value": "upper", "expected": "changed_output"},
+    "timezone": {"expected": "changed_output"},
+    "path": {"key": "LEDGER_INPUT", "expected": "unchanged"},
+    "permissions": {"key": "LEDGER_OUTPUT", "expected": "execution_failure"},
+    "hash-seed": {"expected": "unchanged"},
+    "python-version": {}
+  }
+}

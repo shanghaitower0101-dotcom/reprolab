@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from . import projects
 from .audit import load_inputs, run_audit
 from .diagnostics import experiment_findings
 from .guidance import analyze
@@ -48,10 +49,16 @@ EVIDENCE = ("status", "exit_code", "stdout_base64", "stderr_base64", "error")
 
 
 def comparable(run):
+    if "project" in run:
+        project = run["project"]
+        if (not isinstance(project, dict) or not project.get("source_sha256")
+                or not project.get("config_sha256") or run.get("transfer_verified") is not True):
+            return False
+    elif not run.get("fixture_sha256"):
+        return False
     return (isinstance(run.get("image"), dict) and run["image"].get("id")
             and isinstance(run.get("isolation"), dict) and run["isolation"]
             and isinstance(run.get("container_runtime"), dict) and run["container_runtime"].get("python")
-            and run.get("fixture_sha256")
             and isinstance(run.get("cleanup"), dict) and run["cleanup"].get("status") == "absent"
             and all(valid_result(run.get(step)) for step in ("install", "execute")))
 
@@ -68,9 +75,12 @@ def compare(baseline: dict, trial: dict) -> dict:
         finding = "inconclusive"
     elif outcome in INFRA:
         finding = "infrastructure_failure"
+    elif (baseline.get("project") != trial.get("project")
+          or baseline.get("fixture_sha256") != trial.get("fixture_sha256")):
+        finding = "inconclusive"
     elif (baseline.get("outcome") != "success" or outcome == "interrupted" or any(
         baseline.get(key) is None or baseline.get(key) != trial.get(key)
-        for key in ("image", "isolation", "fixture_sha256", "container_runtime")
+        for key in ("image", "isolation", "container_runtime")
     )):
         finding = "inconclusive"
     elif not comparable(baseline) or not comparable(trial):
@@ -94,21 +104,51 @@ def compare(baseline: dict, trial: dict) -> dict:
     return {"finding": finding, "changed_fields": changes}
 
 
-def experiment(path: Path, selected: list[str] | None = None, *, pinned_image: dict | None = None) -> dict:
-    config, fixture = load_inputs(path)
-    ids = list(dict.fromkeys(selected or VARIATIONS))
-    if any(key not in VARIATIONS for key in ids):
-        raise ValueError("unknown experiment")
-    guidance = analyze(fixture, config["fixture"])
-    baseline = run_audit(config, fixture, context=BASELINE, image=pinned_image)
+def project_variations(config):
+    variations = {}
+    for name, options in config.get("experiments", {}).items():
+        key = options.get("key")
+        if name == "unset":
+            variations[name] = Variation(f"Remove {key}", key, None)
+        elif name == "env":
+            variations[name] = Variation(f"Change {key}", key, options["value"])
+        elif name == "path":
+            variations[name] = Variation("Select the same input under a Unicode name with a space",
+                                         key, "/tmp/sample café.txt")
+        else:
+            variations[name] = VARIATIONS[name]
+    return variations
+
+
+def assessment(expected, finding):
+    if finding not in ("execution_failure", "timeout", "changed_output", "unchanged"):
+        return "not_evaluated"
+    if expected is None:
+        return "unspecified"
+    return "as_expected" if expected == finding else "review_needed"
+
+
+def experiment(path: Path, selected: list[str] | None = None, *, pinned_image: dict | None = None,
+               trusted_project=False) -> dict:
+    config, fixture = load_inputs(path, trusted_project=trusted_project)
+    project = isinstance(fixture, projects.Snapshot)
+    variations = project_variations(config) if project else VARIATIONS
+    ids = list(dict.fromkeys(selected or variations))
+    if not ids or any(key not in variations for key in ids):
+        raise ValueError("select at least one experiment declared in the configuration")
+    guidance = fixture.analysis if project else analyze(fixture, config["fixture"])
+    settings = projects.context(config) if project else BASELINE
+    baseline = run_audit(config, fixture, context=settings, image=pinned_image)
     record = {
         "kind": "experiment", "schema_version": 1, "selected": ids,
         "baseline": baseline, "baseline_repeat": None, "baseline_check": None,
         "outcome": baseline["outcome"], "trials": [],
     }
     image = baseline["image"]
+    if project:
+        record["project"] = fixture.identity
     if baseline["outcome"] == "success":
-        repeat = run_audit(config, fixture, context=BASELINE, image=image)
+        repeat = run_audit(config, fixture, context=settings, image=image)
         record["baseline_repeat"] = repeat
         check = compare(baseline, repeat)
         record["baseline_check"] = check
@@ -122,8 +162,8 @@ def experiment(path: Path, selected: list[str] | None = None, *, pinned_image: d
         record["outcome"] = "failed_baseline"
 
     for key in ids:
-        variation = VARIATIONS[key]
-        context = deepcopy(BASELINE)
+        variation = variations[key]
+        context = deepcopy(settings)
         target = context if variation.factor in context else context["env"]
         item = {"id": key, **asdict(variation), "baseline_value": target[variation.factor],
                 "baseline_ref": "baseline", "audit": None, "finding": "skipped"}
@@ -143,6 +183,10 @@ def experiment(path: Path, selected: list[str] | None = None, *, pinned_image: d
         item.update(compare(baseline, trial))
         if trial["outcome"] in INFRA | {"interrupted"}:
             record["outcome"] = trial["outcome"]
+    if project:
+        for item in record["trials"]:
+            item["expected"] = config["experiments"][item["id"]].get("expected")
+            item["assessment"] = assessment(item["expected"], item["finding"])
     record["analysis"] = guidance
     record["diagnostics"] = experiment_findings(record)
     return record

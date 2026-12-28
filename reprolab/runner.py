@@ -34,6 +34,7 @@ def run_command(
     cwd: str | os.PathLike[str] | None = None,
     env: Mapping[str, str] | None = None,
     max_output_bytes: int = DEFAULT_LIMIT,
+    stdin: int = subprocess.DEVNULL,
 ) -> ExecutionResult:
     """Run a trusted local command without a shell and capture both streams."""
     if not isinstance(command, list) or not all(isinstance(arg, str) for arg in command):
@@ -78,7 +79,7 @@ def run_command(
             args,
             cwd=cwd,
             env=child_env,
-            stdin=subprocess.DEVNULL,
+            stdin=stdin,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=True,

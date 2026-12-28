@@ -2,9 +2,11 @@
 
 import json
 import re
+import tempfile
 import time
 from pathlib import Path
 
+from .projects import validate_resources
 from .records import unique_object, valid_result
 from .runner import DEFAULT_LIMIT, run_command
 
@@ -36,9 +38,11 @@ class DockerError(RuntimeError):
     """The Docker operation did not produce a verified target result."""
 
 
-def docker(*args: str, timeout: float = 20) -> bytes:
+def docker(*args: str, timeout: float = 20, stdin=None) -> bytes:
     # Two 1 MiB target streams expand to about 2.7 MiB in the JSON envelope.
-    result = run_command(["docker", *args], timeout=timeout, max_output_bytes=4 * DEFAULT_LIMIT)
+    options = {} if stdin is None else {"stdin": stdin}
+    result = run_command(["docker", *args], timeout=timeout, max_output_bytes=4 * DEFAULT_LIMIT,
+                         **options)
     if result.stdout_truncated or result.stderr_truncated:
         raise DockerError(f"docker {args[0]} response exceeded transport limit")
     if result.exit_code != 0:
@@ -59,16 +63,35 @@ def inspect_image() -> dict:
         raise DockerError(f"Required local image {IMAGE} with digest unavailable: {exc}") from exc
 
 
-def create(name: str, image_id: str, lifetime: float) -> str:
+def limits(resources):
+    """Only tighten the existing resource ceilings."""
+    validate_resources(resources)
+    memory = resources.get("memory_mib", 256)
+    pids = resources.get("pids", 64)
+    cpu = resources.get("cpu_percent", 100)
+    replacements = {"--cpus": f"{cpu / 100:g}", "--memory": f"{memory}m",
+                    "--memory-swap": f"{memory}m", "--pids-limit": str(pids)}
+    args = []
+    for arg in CONTROLS:
+        key = arg.partition("=")[0]
+        args.append(f"{key}={replacements[key]}" if key in replacements else arg)
+    expected = dict(EXPECTED, Memory=memory * 1024**2, MemorySwap=memory * 1024**2,
+                    NanoCpus=cpu * 10**7, PidsLimit=pids)
+    return args, expected
+
+
+def create(name: str, image_id: str, lifetime: float, resources=None) -> str:
+    controls, _ = limits(resources or {})
     # The finite PID 1 lifetime also bounds orphaned workloads if the client dies.
     return docker(
         "create", "--name", name, "--label", f"reprolab.audit={name}",
-        "--pull=never", "--rm", *CONTROLS, "--entrypoint=python", image_id,
+        "--pull=never", "--rm", *controls, "--entrypoint=python", image_id,
         "-I", "-c", "import sys,time; time.sleep(float(sys.argv[1]))", str(lifetime),
     ).decode().strip()
 
 
-def isolation(name: str) -> dict:
+def isolation(name: str, resources=None) -> dict:
+    _, required = limits(resources or {})
     try:
         info = json.loads(docker("inspect", "--type=container", name))[0]
         host = info["HostConfig"]
@@ -79,7 +102,7 @@ def isolation(name: str) -> dict:
             raise DockerError("Unexpected privileges or mounts")
         actual = {k: host[k] for k in EXPECTED if k != "user"}
         actual["user"] = info["Config"]["User"]
-        for key, expected in EXPECTED.items():
+        for key, expected in required.items():
             if type(actual[key]) is not type(expected) or actual[key] != expected:
                 raise DockerError(f"Unexpected isolation setting: {key}")
         return actual
@@ -87,12 +110,39 @@ def isolation(name: str) -> dict:
         raise DockerError("Invalid container inspection response") from exc
 
 
-def prepare(name: str, fixture: str) -> dict:
+def transfer(name, snapshot):
+    # Keep the allowlisted file payload out of command arguments.
+    loader = """
+import base64, hashlib, json, pathlib, sys
+root = pathlib.Path('/tmp/project')
+root.mkdir(mode=0o700)
+manifest = {}
+for key, encoded in json.load(sys.stdin).items():
+    rel = pathlib.PurePosixPath(key)
+    if rel.is_absolute() or '..' in rel.parts:
+        raise ValueError('invalid project path')
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as stream:
+        stream.write(base64.b64decode(encoded, validate=True))
+    manifest[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+print(json.dumps(manifest))
+"""
+    with tempfile.TemporaryFile() as payload:
+        payload.write(snapshot.payload)
+        payload.seek(0)
+        raw = docker("exec", "-i", name, "python", "-I", "-c", loader, stdin=payload.fileno())
+    if json.loads(raw, object_pairs_hook=unique_object) != snapshot.identity["files"]:
+        raise DockerError("Transferred project does not match the source manifest")
+
+
+def prepare(name: str, fixture) -> dict:
     docker("start", name)
     # Only these files cross the boundary. No host bind mounts or Docker socket.
     setup = """
 import json, pathlib, platform, sys, shutil, subprocess
-pathlib.Path('fixture.py').write_text(sys.argv[1], encoding='utf-8')
+if len(sys.argv) > 1:
+    pathlib.Path('fixture.py').write_text(sys.argv[1], encoding='utf-8')
 versions = {}
 for minor in range(10, 16):
     path = shutil.which(f'python3.{minor}')
@@ -107,7 +157,8 @@ print(json.dumps(dict(python=platform.python_version(), executable=sys.executabl
                       system=platform.system(), machine=platform.machine(),
                       alternate_python=list(versions), verified_versions=versions)))
 """
-    runtime = json.loads(docker("exec", name, "python", "-I", "-c", setup, fixture),
+    sources = [fixture] if isinstance(fixture, str) else []
+    runtime = json.loads(docker("exec", name, "python", "-I", "-c", setup, *sources),
                          object_pairs_hook=unique_object)
     if not isinstance(runtime, dict) or not isinstance(runtime.get("verified_versions"), dict):
         raise DockerError("Invalid runtime probe")
@@ -120,6 +171,8 @@ print(json.dumps(dict(python=platform.python_version(), executable=sys.executabl
         if (not isinstance(version, str) or not re.fullmatch(r"3\.1[01345]\.\d+", version)
                 or not Path(path).is_absolute() or Path(path).name != "python" + version.rsplit(".", 1)[0]):
             raise DockerError("Unverified alternate interpreter identity")
+    if not sources:
+        transfer(name, fixture)
     return runtime
 
 
@@ -130,8 +183,13 @@ import base64, json, sys
 from pathlib import Path
 context = json.loads(sys.argv[2])
 cwd = None
-if context is not None:
+if context is not None and context.get('setup'):
     cwd = context['cwd']
+elif context is not None:
+    cwd = context['cwd']
+    if 'path_input' in context:
+        import shutil
+        shutil.copyfile(context['path_input'], '/tmp/sample café.txt')
     Path('/tmp/other').mkdir()
     output = Path('/tmp/output')
     output.mkdir()

@@ -7,7 +7,7 @@ import math
 import re
 from pathlib import Path
 
-from .experiments import compare
+from .experiments import assessment, compare
 from .records import consistent_exit, stage_outcome, unique_object, valid_result
 
 
@@ -127,11 +127,13 @@ def audit_summary(data, ref, preview):
         expected = (stage_outcome("execute", data.get("execute", {}))
                     if install == "success" else install)
         if (expected != outcome or any(s["outcome"] == "inconclusive" for s in stages)
+                or ("project" in data and data.get("transfer_verified") is not True)
                 or (install != "success" and stages[1]["status"] != "skipped")
                 or obj(data.get("cleanup", {})).get("status") == "failed"):
             outcome = "inconclusive"
     return {
         "ref": ref, "outcome": outcome,
+        "transfer_verified": data.get("transfer_verified") is True if "project" in data else None,
         "cleanup": clean(obj(data.get("cleanup", {})).get("status")),
         "image_id": clean(image.get("id")), "digest": clean(image.get("digest")),
         "stages": stages,
@@ -190,6 +192,7 @@ def build_report(path: Path, preview: bool = False) -> dict:
         base, repeat = data.get("baseline"), data.get("baseline_repeat")
         if baseline_check == "unchanged" and (
             len(runs) != 2 or any(r["outcome"] != "success" for r in runs)
+            or data.get("project") != base.get("project")
             or compare(base, repeat)["finding"] != "unchanged"
         ):
             baseline_check = "inconclusive"
@@ -214,6 +217,9 @@ def build_report(path: Path, preview: bool = False) -> dict:
                 "finding": trial_result, "reason": clean(trial.get("reason")),
                 "changed_fields": [clean(f) for f in items(trial.get("changed_fields", []))],
             })
+            if "project" in data:
+                prediction = clean(trial.get("expected"))
+                trials[-1].update(expected=prediction, assessment=assessment(prediction, trial_result))
     else:
         raise ValueError("expected a baseline, audit or experiment record")
 
@@ -222,7 +228,8 @@ def build_report(path: Path, preview: bool = False) -> dict:
     if analysis.get("error"):
         hints.append(obj(analysis["error"]))
     diagnostics = [finding(obj(d), data) for d in items(data.get("diagnostics", []))]
-    expected = {"EXP003": "execution_failure", "EXP004": "timeout", "EXP005": "changed_output"}
+    expected = {"EXP003": "execution_failure", "EXP004": "timeout", "EXP005": "changed_output",
+                "EXP006": "unchanged"}
     for item in diagnostics:
         refs = {path.split(".")[0] for path in item["evidence"]}
         rule = item["rule_id"]
@@ -232,15 +239,22 @@ def build_report(path: Path, preview: bool = False) -> dict:
                 or (rule == "RUN002" and outcome not in ("install_timeout", "execute_timeout"))):
             item["status"] = "inconclusive"
             item["hypothesis"] = None
-    return {
+    report = {
         "kind": "report", "schema_version": 1, "source_kind": kind,
         "source_sha256": hashlib.sha256(raw).hexdigest(), "outcome": outcome,
         "output_previews": preview, "runs": runs, "trials": trials,
         "baseline_check": baseline_check,
         "diagnostics": diagnostics,
         "guidance": [
-            {"rule_id": clean(h.get("rule_id")), "line": number(h.get("line")),
+            {"rule_id": clean(h.get("rule_id")), "line": number(h.get("line")), "source": clean(h.get("source")),
              "trial": clean(h.get("trial")), "observation": clean(h.get("observation")),
              "suggestion": clean(h.get("suggestion"))} for h in hints
         ],
     }
+    if "project" in data:
+        project = obj(data["project"])
+        report["project"] = {k: clean(project.get(k)) for k in (
+            "name", "version", "provenance", "source_sha256", "config_sha256"
+        )}
+        report["project"]["limitations"] = [clean(v) for v in items(project.get("limitations", []))]
+    return report

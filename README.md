@@ -4,10 +4,11 @@ ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Milestones 1–8 complete.** Inspect Python syntax, run local commands, audit
-trusted fixtures, compare fresh Docker runs and reproduce the controlled pilot.
+**Milestone 9 infrastructure complete. Independent validation pending.**
+Inspect Python syntax, audit reviewed local projects or bundled fixtures,
+compare fresh Docker runs and reproduce the controlled pilot.
 The [research report](docs/PILOT_REPORT.md) covers one synthetic source file.
-General repository audits remain out of scope.
+Remote repositories and untrusted code remain outside scope.
 
 ## Evaluator quick start
 
@@ -32,6 +33,30 @@ python3 -m reprolab report demo.json --json demo-report.json --html demo.html
 The CLI also supports [local execution](#local-command-line) with baseline
 records and [single Docker audits](#offline-docker-audit) with separate
 setup and execution evidence. See [verification](#run-the-tests) for the full suite.
+
+## Reviewed local projects
+
+Read the [configuration and review guide](docs/PROJECTS.md) before adding a
+project. The bundled [Word ledger demonstration](examples/ledger.json) uses
+four explicit files, offline installation and eight declared trials. From
+the Ubuntu project root with the approved local image, run
+
+```bash
+out=$(mktemp -d)
+python3 -m reprolab audit examples/ledger.json --trusted-project --record "$out/audit.json"
+python3 -m reprolab experiment examples/ledger.json --trusted-project --record "$out/experiment.json"
+python3 -m reprolab report "$out/experiment.json" --json "$out/report.json" --html "$out/report.html"
+```
+
+Review `$out/report.html` locally. The trust flag confirms your review of the
+files, installation and command arguments. Only allowlisted files cross into
+Docker. No target code runs on the host. Resource settings can tighten the
+existing Docker limits. The project form is separate from the original
+fixture configurations, which need no additional flag.
+
+The [independent evaluation protocol](docs/PROJECT_EVALUATION.md) describes
+selection, provenance and repeat criteria. No eligible independent project
+was available locally. Demo results are excluded from both studies.
 
 ## Controlled pilot
 
@@ -117,6 +142,11 @@ versions, invalid JSON and malformed structural fields produce CLI errors.
 | `trials[]` | Reference, ID, factor, comparison finding, skip reason and changed field names in execution order |
 | `diagnostics[]` | Rule ID, status, optional trial, observation, hypothesis, suggestion and evidence paths. Missing references mark a finding inconclusive. |
 | `guidance[]` | Static rule ID, line, suggested trial, observation and suggestion where available |
+| `project` | Reviewed projects only. Declared name, version and provenance, manifest and configuration hashes, limitations |
+
+Project trials add `expected` and `assessment`. Project runs also include
+`transfer_verified`. The private source record retains the individual file
+hashes. A matching prediction can include an intentional execution failure.
 
 References use source fields and zero-based indices, for example
 `trials[0].audit.execute.exit_code`. The root baseline uses `$`.
@@ -150,6 +180,7 @@ own outcome. Hints never change the experiments selected or their results.
 | RUN003 | Interruption, infrastructure or cleanup prevented a reliable audit conclusion. |
 | EXP001 / EXP002 | Baseline or trial evidence is inconclusive, including skipped trials. |
 | EXP003 / EXP004 / EXP005 | Execution failed, timed out or changed output against matching successful baselines. |
+| EXP006 | A project trial was unchanged despite a declared expectation of a difference. |
 
 Runtime entries link to evidence by field path in the same record, including
 zero-based trial indices. Each includes an observation and a suggested next
@@ -174,7 +205,8 @@ python3 -m reprolab experiment fixtures/sensitive.json --record sensitive-result
 python3 -m reprolab experiment fixtures/robust.json --only cwd --only unset --record control.json
 ```
 
-Omit `--only` for all variations. Repeated selections run once in the order
+For fixtures omit `--only` for all variations. Projects default to the declared
+subset. Repeated selections run once in the order
 requested. The [fixtures](fixtures/assumptions.py) share a setup step that
 creates local settings and two files with identical content. Both use an
 absolute script path so a directory change still launches the same program.
@@ -272,7 +304,7 @@ shown in [success.json](fixtures/success.json).
 }
 ```
 
-Only the specified image tag and bundled [demo.py](fixtures/demo.py) or
+In fixture mode only the specified image tag and bundled [demo.py](fixtures/demo.py) or
 [assumptions.py](fixtures/assumptions.py) are accepted. The fixture name
 is relative to ReproLab's fixtures directory.
 Both commands are argument arrays run directly in `/tmp`. Each timeout must
@@ -466,9 +498,9 @@ the following command. Docker or image availability failures then fail tests.
 wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v"
 ```
 
-The [verified run](docs/PROGRESS.md) passed all 102 tests, including 14
-real Docker tests. The integration suite uses only trusted fixtures and
-local probes.
+The [verified run](docs/PROGRESS.md) passed all 118 tests, including 19
+real Docker tests. The integration suite uses trusted fixtures, the multi-file
+demo and local probes.
 
 ## Why build it?
 

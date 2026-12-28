@@ -1,0 +1,13 @@
+{
+  "image": "python:3.12-slim",
+  "project": {
+    "name": "Ledger word counter",
+    "provenance": "ReproLab demonstration only",
+    "root": "ledger",
+    "files": ["app/words.py", "data/notes.txt"]
+  },
+  "install": ["python", "-V"],
+  "execute": ["python", "-c", "from app.words import counts; print(list(counts(open('data/notes.txt').read(), 'lower')))"],
+  "install_timeout": 5,
+  "execute_timeout": 5
+}

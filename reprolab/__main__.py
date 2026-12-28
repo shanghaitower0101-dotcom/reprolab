@@ -33,16 +33,19 @@ def docker_cli(options: argparse.Namespace) -> int:
     previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
         if options.action == "experiment":
-            record = experiment(options.config, options.only)
+            record = experiment(options.config, options.only, trusted_project=options.trusted_project)
         else:
-            record = audit(options.config)
+            record = audit(options.config, trusted_project=options.trusted_project)
         write_json(path, record)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         print(f"Configuration or record error: {exc}", file=sys.stderr)
         return 2
     finally:
         signal.signal(signal.SIGTERM, previous)
     analysis = record["analysis"]
+    if "project" in record:
+        project = record["project"]
+        print(f"Project: {project['name']} | Source SHA-256: {project['source_sha256']}")
     if analysis["status"] == "parse_error":
         print(f"AST002: {analysis['error']['message']}")
     elif analysis["hints"]:
@@ -55,6 +58,8 @@ def docker_cli(options: argparse.Namespace) -> int:
             print(f"Baseline repeat: {record['baseline_check']['finding']}")
         for item in record["trials"]:
             detail = item.get("reason") or ", ".join(item["changed_fields"])
+            if item.get("expected"):
+                detail += f" (expected {item['expected']}, {item['assessment']})"
             print(f"{item['id']:<16} {item['finding']:<24} {detail}".rstrip())
         print(f"Experiment: {record['outcome']} | Record: {path}")
         return {"completed": 0, "infrastructure_error": 125, "cleanup_failed": 125,
@@ -110,7 +115,7 @@ def main() -> int:
                         help="include limited output previews, which may contain sensitive text")
     static = commands.add_parser("analyze", help="inspect Python syntax without running it")
     static.add_argument("source", type=Path, help="trusted UTF-8 Python file")
-    check = commands.add_parser("audit", help="audit a trusted fixture in local Docker",
+    check = commands.add_parser("audit", help="audit a trusted fixture or reviewed project in Docker",
                                 allow_abbrev=False)
     check.add_argument("config", type=Path, help="trusted JSON audit configuration")
     check.add_argument("--record", required=True, type=Path, help="new JSON audit file")
@@ -118,6 +123,9 @@ def main() -> int:
                                  allow_abbrev=False)
     trials.add_argument("config", type=Path, help="trusted JSON audit configuration")
     trials.add_argument("--record", required=True, type=Path, help="new JSON experiment file")
+    for subcommand in (check, trials):
+        subcommand.add_argument("--trusted-project", action="store_true",
+                                help="confirm you reviewed and trust the local project and commands")
     trials.add_argument("--only", choices=VARIATIONS, action="append",
                         help="select one variation, repeat to combine selections (default all)")
     run = commands.add_parser(

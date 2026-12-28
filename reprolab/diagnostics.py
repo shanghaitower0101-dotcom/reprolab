@@ -38,6 +38,11 @@ def experiment_findings(record: dict) -> list[dict]:
     findings = []
     for index, trial in enumerate(record["trials"]):
         result = trial["finding"]
+        if result == "unchanged" and trial.get("assessment") == "review_needed":
+            findings.append({"rule_id": "EXP006", "status": "observed", "trial": trial["id"],
+                             "observation": "The comparison was unchanged despite a predicted difference.",
+                             "evidence": ["baseline.execute", "baseline_check", f"trials[{index}]"],
+                             "suggestion": "Check the prediction and whether the input exercised this factor."})
         if result == "unchanged":
             continue
         ref = f"trials[{index}]"
@@ -73,7 +78,12 @@ def experiment_findings(record: dict) -> list[dict]:
             item["hypothesis"] = "A file lookup or the command itself may depend on the launch directory."
             item["suggestion"] = "Check stderr and resolve resources against an explicit base directory."
         if result == "execution_failure" and trial["id"] == "unset":
-            item["hypothesis"] = "The program may require the removed profile variable."
+            item["hypothesis"] = "The program may require the removed environment variable."
             item["suggestion"] = "Check the missing key in stderr and document or validate required settings."
+        if trial.get("assessment") == "as_expected":
+            item.pop("hypothesis", None)
+            item["suggestion"] = "This matches the declared expectation. Confirm against the documented behavior."
+        elif trial.get("assessment") == "review_needed":
+            item["suggestion"] += " Review the mismatch against the declared expectation."
         findings.append(item)
     return findings

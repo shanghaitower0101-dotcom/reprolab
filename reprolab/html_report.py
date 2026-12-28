@@ -30,6 +30,14 @@ def render(report: dict) -> str:
     parts = [HEAD, "<header>REPROLAB &nbsp; / &nbsp; EXECUTION REPORT",
              f"<h1>{show(report['source_kind']).title()} · {show(report['outcome'])}</h1>",
              f"Source SHA-256 <code>{show(report['source_sha256'])}</code></header>"]
+    if report.get("project"):
+        project = report["project"]
+        parts.append(f"<h2>{show(project['name'])} · {show(project['version'])}</h2>"
+                     f"<p>Declared provenance · {show(project['provenance'])}</p>"
+                     f"<p>Source tree SHA-256 <code>{show(project['source_sha256'])}</code></p>"
+                     f"<p>Configuration SHA-256 <code>{show(project['config_sha256'])}</code></p>")
+        for limitation in project["limitations"]:
+            parts.append(f"<p>{show(limitation)}</p>")
     if report["source_kind"] == "experiment":
         parts.append(f"<p>Baseline comparison · {show(report['baseline_check'])}</p>")
         parts.append("<h2>Trial outcomes</h2>")
@@ -38,6 +46,8 @@ def render(report: dict) -> str:
                          f"<small>{show(trial['ref'])} · {show(trial['factor'])}</small>")
             if trial["reason"]:
                 parts.append(f"<p>{show(trial['reason'])}</p>")
+            if "assessment" in trial:
+                parts.append(f"<p>Expected · {show(trial['expected'])} · {show(trial['assessment'])}</p>")
             parts.append("<code> " + ", ".join(map(show, trial["changed_fields"])) + "</code></article>")
     parts.append("<h2>Runtime findings</h2>")
     if not report["diagnostics"]:
@@ -57,6 +67,8 @@ def render(report: dict) -> str:
                          f"<p>{show(hint['observation'] or 'Source parsing failed.')}</p>")
             if hint["suggestion"]:
                 parts.append(f"<p>{show(hint['suggestion'])} Trial · {show(hint['trial'])}</p>")
+            if hint.get("source"):
+                parts.append(f"<small>File · {show(hint['source'])}</small>")
             parts.append("</article>")
     parts.append("<h2>Execution evidence</h2>")
     if not report["runs"]:
@@ -64,6 +76,8 @@ def render(report: dict) -> str:
     for run in report["runs"]:
         parts.append(f"<article><h3>{show(run['ref'] or 'Audit')} · {show(run['outcome'])}</h3>")
         if "cleanup" in run:
+            if run.get("transfer_verified") is not None:
+                parts.append(f"<p>Transfer verified · {show(run['transfer_verified'])}</p>")
             parts.append(f"<p>Cleanup · {show(run['cleanup'])}</p>"
                          f"<small>Image · {show(run['image_id'])}<br>Digest · {show(run['digest'])}</small>")
         for step in run["stages"]:

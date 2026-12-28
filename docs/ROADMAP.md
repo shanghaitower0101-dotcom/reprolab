@@ -1,7 +1,8 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 8 are complete within the trusted-fixture scope.
+Milestones 0 through 8 are complete. Milestone 9 supports reviewed projects.
+Independent evaluation is pending.
 
 ## 0 — Project initialisation
 
@@ -99,5 +100,18 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
   the original published statistics byte for byte from both historical sources.
   See [verification](PROGRESS.md) and [usage](../README.md).
 
-No further milestones are scheduled. General repository execution remains
-outside the trusted-fixture scope.
+## 9 — Real-world Python project evaluation
+
+- **Implemented.** Use [reviewed configurations](PROJECTS.md) to select
+  bounded multi-file snapshots, install and run offline in isolated containers,
+  verify transferred hashes and preserve the original fixture interface.
+- **Verified with a demonstration.** Compare matching baselines and applicable
+  independent variations, distinguish predictions from observations and
+  provide JSON and standalone HTML. Preserve the historical pilot results.
+- **Pending.** Apply the [independent protocol](PROJECT_EVALUATION.md) to
+  three to five independently developed, reviewed local projects when available.
+  Document provenance, deviations and inconclusive evidence separately from
+  the demonstration. No independent project qualified in the local inventory.
+
+Unreviewed targets, arbitrary repository downloads and general remote execution
+remain outside scope.

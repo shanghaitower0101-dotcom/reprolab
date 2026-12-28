@@ -160,3 +160,33 @@ The approved image still has only one Python minor. Detached processes can
 escape local group cleanup. Docker outages can prevent verified removal.
 Redaction remains best effort. Independent sampling and execution of untrusted
 repositories remain outside the verified scope.
+
+## Milestone 9 — Project infrastructure complete, independent study pending
+
+- Added [reviewed local projects](PROJECTS.md) to the existing audit and
+  experiment commands. The configuration selects files, setup, execution,
+  environment, cwd, tighter resource ceilings, trial parameters and optional
+  predictions. The CLI requires explicit review acknowledgment.
+- A bounded snapshot and per-file hashes go through Docker stdin into fresh
+  containers. Transfer verification precedes installation. No host project
+  execution, bind mounts, image pulls or additional dependencies are needed.
+  Reports include project identity, hashes and expectation assessments.
+- The [multi-file demo](../examples/ledger.json) installed offline and ran
+  successfully. Two matching baselines preceded seven trials. Four were
+  unchanged, two changed output and one failed when output permissions were
+  restricted, as predicted. The version trial was skipped. The separate audit
+  and experiment used ten distinct containers with verified cleanup. The
+  minimal example and the selected environment trial also ran successfully.
+- The [independent protocol](PROJECT_EVALUATION.md) remains separate from
+  the original study. No locally available project met the provenance and
+  prior review requirements. Zero independent projects were evaluated.
+  Neither demo counts toward the intended sample of three to five.
+- Historical raw and compact inputs both reproduced the published pilot
+  summary byte for byte, with 21 of 24 pairs eligible. No historical artifact
+  changed. Cross-version behavior and generalization remain unverified.
+- In Ubuntu WSL, `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`
+  passed all 118 tests in 109.636 seconds with zero skips. All 102 earlier
+  tests remain. The 16 additions include [11 local checks](../tests/test_projects.py)
+  and [five real Docker tests](../tests/test_project_integration.py), bringing
+  Docker integration coverage to 19 tests. The documented project commands
+  also generated fresh JSON and HTML in temporary storage.
