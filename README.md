@@ -4,8 +4,84 @@ ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Milestone 3 complete.** Run local commands or audit a trusted Python fixture
-in a fresh Docker container. General repository audits remain out of scope.
+**Milestone 4 complete.** Run local commands, audit a trusted Python fixture
+or compare its behavior across fresh Docker containers. General repository
+audits remain out of scope.
+
+## AssumptionBreaker experiments
+
+Use the [offline Docker prerequisites](#offline-docker-audit) below. From the
+repository root in Ubuntu WSL, choose a new output file for each run.
+
+```bash
+python3 -m reprolab experiment fixtures/sensitive.json --record sensitive-results.json
+python3 -m reprolab experiment fixtures/robust.json --only cwd --only unset --record control.json
+```
+
+Omit `--only` for all variations. Repeated selections run once in the order
+requested. The [fixtures](fixtures/assumptions.py) share a setup step that
+creates local settings and two files with identical content. Both use an
+absolute script path so a directory change still launches the same program.
+The sensitive program reads relative settings, requires a profile, writes a
+report and prints environment-dependent values. The control finds settings
+beside its script, uses a default profile and reads the selected input.
+
+| ID | Execution baseline | Single change |
+| --- | --- | --- |
+| `cwd` | `/tmp` | Start in empty `/tmp/other` |
+| `unset` | `REPROLAB_PROFILE=default` | Remove the variable |
+| `env` | `REPROLAB_LABEL=blue` | Set it to `green` |
+| `timezone` | `TZ=UTC0` | Set `TZ=JST-9` (UTC+09) |
+| `path` | `REPROLAB_INPUT=/tmp/input.txt` | Select `/tmp/sample café.txt` |
+| `permissions` | `/tmp/output` mode 0700 | Set mode 0500 |
+| `hash-seed` | `PYTHONHASHSEED=1` | Set it to 2 |
+| `python-version` | Image Python via `/usr/local/bin/python` | Select another available Python minor or record a skip |
+
+The version check looks for other versioned Python 3.10–3.15 executables on
+the image PATH. It applies to commands starting with `python` or `python3`
+using a private directory of interpreter links. The approved image provided
+only Python 3.12 during verification. No additional image or interpreter
+is downloaded. The path trial combines spaces and Unicode in one pathname,
+so it cannot distinguish their individual effects.
+
+### Comparing evidence
+
+The [engine](reprolab/experiments.py) reads the trusted config and fixture
+once, pins the first audit's image ID and repeats a successful baseline once.
+Each baseline and trial runs setup and execution in its own container under
+the same isolation controls. The selected change applies only to execution.
+Both baselines must succeed and agree. A failed or unstable baseline skips
+the variations. An interruption, infrastructure error or cleanup failure
+stops further work and preserves the remaining selections as skipped.
+
+The comparison checks stage status, exit code, errors and both byte streams
+using their canonical Base64 representations. It ignores durations and
+unique container identifiers. The findings are observations for the tested
+commands. Two matching baselines cannot rule out intermittent behavior.
+
+| Finding | Interpretation |
+| --- | --- |
+| `unchanged` | Compared evidence matched |
+| `changed_output` | Execution succeeded with different output |
+| `execution_failure` | Execution failed after a successful baseline |
+| `timeout` | Execution exceeded its deadline |
+| `inconclusive` | Setup evidence or runtime controls differed, or execution was interrupted |
+| `infrastructure_failure` | Docker or cleanup failed |
+| `skipped` | No trial was run. See its reason |
+
+The required JSON record uses `kind=experiment` and `schema_version=1`.
+`baseline`, `baseline_repeat` and each performed trial's `audit` embed
+[audit evidence](#audit-results), including image identity and cleanup.
+`execute.context` contains the execution directory, output mode, interpreter
+and controlled environment settings. A null environment value means removal.
+`baseline_check` and each trial identify changed fields. Each trial includes
+its ID, description, factor, baseline reference and values. Avoid secrets
+in commands or output. A difference alone does not establish a defect.
+
+CLI exit 0 means the comparison finished, including observed differences
+and unavailable variations. Exit 1 indicates a failed or unstable baseline,
+2 a configuration or record error, 125 infrastructure or cleanup failure
+and 130 interruption. Existing record paths are refused.
 
 ## Offline Docker audit
 
@@ -36,8 +112,9 @@ shown in [success.json](fixtures/success.json).
 }
 ```
 
-Only the specified image tag and bundled [demo.py](fixtures/demo.py) are
-accepted. The fixture name is relative to ReproLab's fixtures directory.
+Only the specified image tag and bundled [demo.py](fixtures/demo.py) or
+[assumptions.py](fixtures/assumptions.py) are accepted. The fixture name
+is relative to ReproLab's fixtures directory.
 Both commands are argument arrays run directly in `/tmp`. Each timeout must
 be positive and at most 300 seconds. No extra configuration keys are allowed.
 
@@ -213,8 +290,8 @@ the following command. Docker or image availability failures then fail tests.
 wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v"
 ```
 
-The [verified run](docs/PROGRESS.md) passed all 43 tests, including nine
-real Docker tests. The integration suite uses only the trusted fixture and
+The [verified run](docs/PROGRESS.md) passed all 55 tests, including 13
+real Docker tests. The integration suite uses only trusted fixtures and
 local probes.
 
 ## Why build it?
@@ -228,10 +305,10 @@ to reproduce and inspect.
 
 - The **Reproducibility Engine** attempts installation and execution in
   a fresh container and records where either step fails.
-- **AssumptionBreaker** will repeat a baseline run while changing one condition
+- **AssumptionBreaker** checks baseline stability and changes one condition
   at a time, such as the working directory or an environment variable.
 
-Both engines will use the same execution records. Rule-based diagnostics will
+Both engines use the same execution records. Rule-based diagnostics will
 link findings to those records and distinguish observations from possible
 explanations. The long-term goal is an empirical study of reproducibility
 across open-source Python projects.

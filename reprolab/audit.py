@@ -11,6 +11,7 @@ from .records import host_metadata
 
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+TRUSTED = ("demo.py", "assumptions.py")
 
 
 def load_config(path: Path) -> dict:
@@ -18,8 +19,8 @@ def load_config(path: Path) -> dict:
     keys = {"image", "fixture", "install", "execute", "install_timeout", "execute_timeout"}
     if not isinstance(config, dict) or set(config) != keys:
         raise ValueError(f"expected exactly {sorted(keys)}")
-    if config["image"] != docker.IMAGE or config["fixture"] != "demo.py":
-        raise ValueError(f"only {docker.IMAGE} and bundled demo.py are supported")
+    if config["image"] != docker.IMAGE or config["fixture"] not in TRUSTED:
+        raise ValueError(f"expected {docker.IMAGE} and a bundled fixture in {TRUSTED}")
     for step in ("install", "execute"):
         args = config[step]
         if (not isinstance(args, list) or not args or
@@ -32,17 +33,26 @@ def load_config(path: Path) -> dict:
     return config
 
 
-def audit(path: Path) -> dict:
+def load_inputs(path: Path) -> tuple[dict, str]:
     config = load_config(path)
     source = FIXTURES / config["fixture"]
     if FIXTURES.is_symlink() or source.is_symlink() or not source.is_file():
         raise ValueError("expected a regular bundled fixture")
-    fixture = source.read_text(encoding="utf-8")
+    return config, source.read_text(encoding="utf-8")
+
+
+def audit(path: Path) -> dict:
+    return run_audit(*load_inputs(path))
+
+
+def run_audit(config: dict, fixture: str, *, context: dict | None = None,
+              image: dict | None = None) -> dict:
+    """Run one fresh audit, optionally pinning a previously resolved image."""
     name = "reprolab-" + uuid.uuid4().hex
     record = {
         "schema_version": 1, "kind": "audit", "host": host_metadata(),
         "image": {"requested": config["image"]}, "container_name": name,
-        "fixture": source.name, "fixture_sha256": hashlib.sha256(fixture.encode()).hexdigest(),
+        "fixture": config["fixture"], "fixture_sha256": hashlib.sha256(fixture.encode()).hexdigest(),
         "isolation_args": docker.CONTROLS, "container_runtime": None, "cwd": "/tmp",
         "cleanup": {"status": "not_required"}, "error": None,
         "outcome": "infrastructure_error",
@@ -58,7 +68,7 @@ def audit(path: Path) -> dict:
         record["docker_server"] = docker.docker(
             "version", "--format", "{{.Server.Version}}"
         ).decode().strip()
-        record["image"].update(docker.inspect_image())
+        record["image"].update(image if image is not None else docker.inspect_image())
         lifetime = config["install_timeout"] + config["execute_timeout"] + 90
         attempted = True
         record["container_id"] = docker.create(name, record["image"]["id"], lifetime)
@@ -68,7 +78,11 @@ def audit(path: Path) -> dict:
             stage_start = time.perf_counter()
             current = record[step]
             current.pop("reason")
-            current.update(docker.stage(name, current["command"], current["timeout_seconds"]))
+            settings = context if step == "execute" else None
+            if settings is not None:
+                current["context"] = settings
+            current.update(docker.stage(name, current["command"], current["timeout_seconds"],
+                                        context=settings))
             current = None
             if record[step]["exit_code"] != 0:
                 suffix = "timeout" if record[step]["status"] == "timeout" else "failed"

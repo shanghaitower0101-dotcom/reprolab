@@ -75,10 +75,13 @@ def prepare(name: str, fixture: str) -> dict:
     docker("start", name)
     # Only these files cross the boundary. No host bind mounts or Docker socket.
     setup = """
-import json, pathlib, platform, sys
+import json, pathlib, platform, sys, shutil
 pathlib.Path('fixture.py').write_text(sys.argv[1], encoding='utf-8')
+alternatives = [path for minor in range(10, 16) if minor != sys.version_info.minor
+                if (path := shutil.which(f'python3.{minor}'))]
 print(json.dumps(dict(python=platform.python_version(), executable=sys.executable,
-                      system=platform.system(), machine=platform.machine())))
+                      system=platform.system(), machine=platform.machine(),
+                      alternate_python=alternatives)))
 """
     return json.loads(docker("exec", name, "python", "-I", "-c", setup, fixture))
 
@@ -87,7 +90,27 @@ print(json.dumps(dict(python=platform.python_version(), executable=sys.executabl
 # Failure of exec itself is always a Docker error.
 STAGE = """
 import base64, json, sys
-r = run_command(sys.argv[2:], timeout=float(sys.argv[1]))
+from pathlib import Path
+context = json.loads(sys.argv[2])
+cwd = None
+if context is not None:
+    cwd = context['cwd']
+    Path('/tmp/other').mkdir()
+    output = Path('/tmp/output')
+    output.mkdir()
+    output.chmod(int(context['output_mode'], 8))
+    for key, value in context['env'].items():
+        if value is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = value
+    if context['interpreter']:
+        tools = Path('/tmp/interpreter')
+        tools.mkdir()
+        for name in ('python', 'python3'):
+            (tools / name).symlink_to(context['interpreter'])
+        os.environ['PATH'] = str(tools) + ':' + os.environ['PATH']
+r = run_command(sys.argv[3:], timeout=float(sys.argv[1]), cwd=cwd)
 print(json.dumps(dict(status=r.status, exit_code=r.exit_code, error=r.error,
     duration_seconds=r.duration_seconds,
     stdout_base64=base64.b64encode(r.stdout).decode('ascii'),
@@ -95,10 +118,10 @@ print(json.dumps(dict(status=r.status, exit_code=r.exit_code, error=r.error,
 """
 
 
-def stage(name: str, command: list[str], timeout: float) -> dict:
+def stage(name: str, command: list[str], timeout: float, *, context: dict | None = None) -> dict:
     runner = Path(__file__).with_name("runner.py").read_text(encoding="utf-8")
     raw = docker("exec", name, "python", "-I", "-c", runner + STAGE, str(timeout),
-                 *command, timeout=timeout + 10)
+                 json.dumps(context), *command, timeout=timeout + 10)
     result = json.loads(raw)
     if not isinstance(result, dict) or "exit_code" not in result or result.get("status") not in (
         "completed", "timeout", "launch_error"

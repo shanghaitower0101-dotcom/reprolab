@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 3 are complete. Later milestones are proposals.
+Milestones 0 through 4 are complete. Later milestones are proposals.
 
 ## 0 — Project initialisation
 
@@ -50,6 +50,10 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
   and an unaffected control.
 - Extend coverage to paths, permissions and Python versions. Record each
   change, its baseline and any skipped variations.
+- [Verification](PROGRESS.md) passed with 55 tests. Seven variations ran
+  against sensitive and robust fixtures. The Python version variation was
+  skipped because the approved image contained one minor version. See
+  [CLI usage and limits](../README.md#assumptionbreaker-experiments).
 
 ## 5 — AST guidance and diagnostics
 

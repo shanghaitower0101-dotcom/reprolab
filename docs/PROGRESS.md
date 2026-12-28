@@ -62,6 +62,27 @@
 - Tests cover trusted samples only. Daemon outage and persistent removal
   failures were simulated. Hard host termination can still prevent cleanup.
 
-## Next — Milestone 4
+## Milestone 4 complete — AssumptionBreaker
 
-Plan controlled environmental changes against a successful baseline.
+- Added [experiment orchestration](../reprolab/experiments.py), the
+  [trusted controls](../fixtures/assumptions.py) and a CLI with exclusive
+  JSON records. See [usage and comparison rules](../README.md#assumptionbreaker-experiments).
+- Ubuntu WSL ran `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`.
+  All 55 tests passed in 64.127 seconds with zero skips. The original 43
+  tests were preserved. The additions include eight [local tests](../tests/test_experiments.py)
+  and four [real Docker tests](../tests/test_experiment_integration.py),
+  bringing the total to 13 Docker integration tests.
+- Two matching baselines preceded each full comparison. The sensitive fixture
+  failed on changed directory, missing profile and restricted output access.
+  Changing the label, time zone, input path or hash seed changed stdout.
+  The control remained unchanged across the seven performed variations.
+- Docker tests checked independent container IDs, unchanged isolation, cleanup,
+  failure before execution and timeout followed by an unaffected trial.
+  Baseline instability and infrastructure failures were simulated.
+- The approved image had no second Python minor. The version variation was
+  recorded as skipped in the experiments. Only its selection logic was tested
+  with a simulated alternative. No cross-version result is claimed.
+
+## Next — Milestone 5
+
+Plan AST guidance and evidence-based diagnostics using the roadmap.

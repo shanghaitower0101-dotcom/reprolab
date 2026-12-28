@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from .audit import audit
+from .experiments import VARIATIONS, experiment
 from .records import write_json, write_record
 from .runner import run_command
 
@@ -18,19 +19,33 @@ def override(value: str) -> tuple[str, str]:
     return key, content
 
 
-def audit_cli(config: Path, path: Path) -> int:
+def docker_cli(options: argparse.Namespace) -> int:
+    path = options.record
     if os.path.lexists(path):
         print("Record already exists, choose a new path", file=sys.stderr)
         return 2
     previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
-        record = audit(config)
+        if options.action == "experiment":
+            record = experiment(options.config, options.only)
+        else:
+            record = audit(options.config)
         write_json(path, record)
     except (OSError, ValueError) as exc:
-        print(f"Audit configuration or record error: {exc}", file=sys.stderr)
+        print(f"Configuration or record error: {exc}", file=sys.stderr)
         return 2
     finally:
         signal.signal(signal.SIGTERM, previous)
+    if options.action == "experiment":
+        print(f"Baseline: {record['baseline']['outcome']}")
+        if record["baseline_check"]:
+            print(f"Baseline repeat: {record['baseline_check']['finding']}")
+        for item in record["trials"]:
+            detail = item.get("reason") or ", ".join(item["changed_fields"])
+            print(f"{item['id']:<16} {item['finding']:<24} {detail}".rstrip())
+        print(f"Experiment: {record['outcome']} | Record: {path}")
+        return {"completed": 0, "infrastructure_error": 125, "cleanup_failed": 125,
+                "interrupted": 130}.get(record["outcome"], 1)
     print(f"Audit: {record['outcome']} | Container: {record['container_name']}")
     for step in ("install", "execute"):
         data = record[step]
@@ -50,6 +65,12 @@ def main() -> int:
                                 allow_abbrev=False)
     check.add_argument("config", type=Path, help="trusted JSON audit configuration")
     check.add_argument("--record", required=True, type=Path, help="new JSON audit file")
+    trials = commands.add_parser("experiment", help="compare trusted Docker runs",
+                                 allow_abbrev=False)
+    trials.add_argument("config", type=Path, help="trusted JSON audit configuration")
+    trials.add_argument("--record", required=True, type=Path, help="new JSON experiment file")
+    trials.add_argument("--only", choices=VARIATIONS, action="append",
+                        help="select one variation, repeat to combine selections (default all)")
     run = commands.add_parser(
         "run", help="run a trusted local program without isolation",
         usage="%(prog)s [options] -- PROGRAM [ARG ...]",
@@ -66,10 +87,10 @@ def main() -> int:
     argv = sys.argv[1:]
     boundary = argv.index("--") if "--" in argv else len(argv)
     options = parser.parse_args(argv[:boundary])
-    if options.action == "audit":
+    if options.action in ("audit", "experiment"):
         if boundary != len(argv):
-            check.error("specify commands in the audit configuration")
-        return audit_cli(options.config, options.record)
+            parser.error("specify commands in the audit configuration")
+        return docker_cli(options)
     command = argv[boundary + 1:]
     if not command:
         run.error("provide a command after --")
