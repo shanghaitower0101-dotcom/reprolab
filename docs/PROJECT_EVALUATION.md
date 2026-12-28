@@ -50,8 +50,9 @@ changes and two repeats limit generalization. Exact byte differences include
 benign formatting. A path with both spaces and Unicode cannot isolate their
 individual effects. Do not pool this study with the synthetic pilot.
 
-**Pending.** The Ubuntu projects directory contained only ReproLab. No
-reviewed independent candidates were found in the other standard local source
-directories checked. Zero independent projects were evaluated. There are no
-independent observations, estimates, inconclusive trials or confirmed defects
-to report. The bundled demonstration is solely an infrastructure check.
+**Completed for screening set 01.** The initial local inventory contained
+no eligible independent snapshots. Following the [frozen screening plan](../evaluation/README.md),
+the three specified upstream releases were acquired by commit and checked
+against the existing manifest. The plan records the pre-execution state.
+See the [measured results](INDEPENDENT_EVALUATION.md) for the two passes,
+manual checks and limitations. The bundled demonstration remains excluded.

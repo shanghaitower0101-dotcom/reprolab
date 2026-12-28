@@ -1,8 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 8 are complete. Milestone 9 supports reviewed projects.
-Independent evaluation is pending.
+Milestones 0 through 9 are complete for the documented scope.
 
 ## 0 — Project initialisation
 
@@ -108,10 +107,10 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 - **Verified with a demonstration.** Compare matching baselines and applicable
   independent variations, distinguish predictions from observations and
   provide JSON and standalone HTML. Preserve the historical pilot results.
-- **Pending.** Apply the [independent protocol](PROJECT_EVALUATION.md) to
-  three to five independently developed, reviewed local projects when available.
-  Document provenance, deviations and inconclusive evidence separately from
-  the demonstration. No independent project qualified in the local inventory.
+- **Evaluated.** Applied the [independent protocol](PROJECT_EVALUATION.md)
+  to three verified upstream source snapshots. The [study](INDEPENDENT_EVALUATION.md)
+  reports nine paired comparisons, provenance, timing and limitations
+  separately from the demonstration and historical synthetic pilot.
 
 Unreviewed targets, arbitrary repository downloads and general remote execution
 remain outside scope.

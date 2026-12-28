@@ -1,0 +1,53 @@
+{
+  "pyflakes": {
+    "release": "https://github.com/PyCQA/pyflakes/tree/3.2.0",
+    "sha256": {
+      "pyflakes/__init__.py": "90e660a2429c97324e6f864b4da373e267431a46503338824cd35cf5bf469884",
+      "pyflakes/__main__.py": "f619ad4eaa38a8043077bd5fd9e91630881be777ebc4657011a6c55861bf5a21",
+      "pyflakes/api.py": "3070f542eb8fd36cd564b6f3a3d9409b63d327ff8fcb6835a9a1fd905171d6e7",
+      "pyflakes/checker.py": "b2718d23d51c9e90d5f3ca2428ed0fe3ce77848c35de416908cc00e735a56169",
+      "pyflakes/messages.py": "06a4291fbbb0bf0ccf75eb5c0feeeac775826f598b09d6c3a14247a5eecb016f",
+      "pyflakes/reporter.py": "f4d69eb0b554d8426d39cf3058d45cae06f18d95509d102b6768d5a57a6dfeae",
+      "setup.py": "06770a06d5f5abad519e8998530a4eecbda368ddf8818245b5e09943dc4b1435",
+      "LICENSE": "22c47569cc0aae531b372361366818af01c6fc2e314770584a7866c92b3a0463"
+    }
+  },
+  "pyjson5": {
+    "release": "https://github.com/dpranke/pyjson5/tree/v0.9.25",
+    "sha256": {
+      "json5/__init__.py": "336b9bc461836f484bc7a80d4ffbbe382236a6706e40e348166ac51391baa1c7",
+      "json5/__main__.py": "3ef39ff8f9c281315c4a93f909ae425a689aa6251317c16fd0effd36aeaca8a1",
+      "json5/tool.py": "f3807287afc6f30fdcbf87af9e1acfcde35ef0995b8160184dec0928c173bc36",
+      "json5/arg_parser.py": "805af8134bd823da9c97fb1c363335c4e6f5b2ceb7541b4340cf9f39cb6712d9",
+      "json5/host.py": "665cf89f2542b21706c5af9ab97c47cc22494382931f41c0e93d7218c0488130",
+      "json5/lib.py": "807feb777005ec140c71cc1fe16279388d02e89d643741f1472ca5544860dc1c",
+      "json5/parser.py": "cc1b33368b6225312d3ccd1e8d794b994b33ec1c3eaf343349a27428e2866e90",
+      "json5/version.py": "11ca17c1ab9e78d468b0df7488b7a75d08ab6d0de0417daea89eac65b67b298c",
+      "pyproject.toml": "e17261b4895bae4394bd9f653c434979c3ded9aa6a78a3f3f55b5c7ab4a95570",
+      "LICENSE": "e2127cbdb467d31a1cbbc3d41b24c7fda12f92fae47dda1b565e7e0b2bc37c7c"
+    }
+  },
+  "python-qrcode": {
+    "release": "https://github.com/lincolnloop/python-qrcode/tree/v8.2",
+    "sha256": {
+      "qrcode/__init__.py": "d02f23c778031d2278cb27651cdd35cadca2a4d876a4c3b75584bd0e4fa6e285",
+      "qrcode/main.py": "385eee1c3033d938a1a5ee857ed79fe9f8951f6b69a152797a42c2206e25c890",
+      "qrcode/console_scripts.py": "9fe6d0e6fa4ab5c8c6df49758e443fab6d874d5e17f8910cc242d17499e8f2f7",
+      "qrcode/util.py": "54e1b846b27a4243ecd1f2da6647de330c70c5d2292ac4479ba757be3a3d625e",
+      "qrcode/base.py": "f49ff52f29c5e5d5c92b5e00cecf17c87258eba15f4e5b9827ae85f198de4ad6",
+      "qrcode/constants.py": "d02b1af1861d790f0d685ad19ade3799a560d763bcf5dfa82a088a01520edace",
+      "qrcode/exceptions.py": "2f67d9b9838ab1cbdd9fbdab6bec05f06c2caf6641f5e4595aba757f4203c781",
+      "qrcode/LUT.py": "3635ca3df1d24c56282e51a45e11637f6394abf1060fa9ab772607206ddd35c9",
+      "qrcode/image/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "qrcode/image/base.py": "8c2adbb78503d597ce0bc8cc1632b77a565f81427b33f16c1ca44c56f8def811",
+      "qrcode/compat/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "qrcode/compat/png.py": "3827b95acba24c8fd44ea9b256a2db70996849b66f80260974c0b39cabcc0823",
+      "qrcode/image/pure.py": "07c3c900dbc01cfc9dd43681b400bcdc2b1bdb129b67e7cfe12496bb0d4d36f5",
+      "qrcode/image/styles/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "qrcode/image/styles/moduledrawers/__init__.py": "324970e528d88866ecd80ca6dfc8f0c2b2add299491b3c0856067efa388e5417",
+      "qrcode/image/styles/moduledrawers/base.py": "80b16adb4a74eed0449ac15f8ab10cd7d5d9b2162c68d3f65abd54340909abdd",
+      "pyproject.toml": "0ac09fbd2181ada4968758ec878c99ee543ea476fd2a74b33cf4973c7e969f51",
+      "LICENSE": "40dfb903c94ee3f789500131311186548ecba5cefd3557623d7700e2522ab994"
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "study": "independent-01",
+  "engine": "0d047c34810271ec15c1709fe955d71e12cb5607",
+  "date_utc": "2026-12-28",
+  "review_manifest_sha256": "5b0b7667d5a0c3d4ad2a675066abc3b45d036077c6c54c222cffa9d8996442f8",
+  "image": {
+    "requested": "python:3.12-slim",
+    "id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+    "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+    "architecture": "amd64",
+    "os": "linux"
+  },
+  "docker": "29.10.2",
+  "python": "3.12.16",
+  "projects": {
+    "pyflakes": {
+      "version": "3.2.0",
+      "commit": "881ed2f00255cb247577adad59d4f05122a5f87a",
+      "source_sha256": "c565ba3cb37dcd70ed11df0def815ea5eaa609ab7226708aef63f4dfc6f4622c",
+      "config_sha256": "c0aca4cb249186d84f6d7c1a17c9268f8178b1a94efa62a6c9d2b98529b870bd",
+      "setup_exit": 0,
+      "audit_exit": 0,
+      "stable_baselines": 4,
+      "median_trial_overhead_ms": 1541.845,
+      "pairs": {
+        "cwd": {
+          "expected": "unchanged",
+          "observed": "unchanged",
+          "exit_code": 0,
+          "overhead_ms": [
+            1509.706,
+            1526.5
+          ]
+        },
+        "unset": {
+          "expected": "execution_failure",
+          "observed": "execution_failure",
+          "exit_code": 1,
+          "overhead_ms": [
+            1424.607,
+            1601.648
+          ]
+        },
+        "env": {
+          "expected": "execution_failure",
+          "observed": "execution_failure",
+          "exit_code": 1,
+          "overhead_ms": [
+            1485.926,
+            1714.764
+          ]
+        },
+        "hash-seed": {
+          "expected": "unchanged",
+          "observed": "unchanged",
+          "exit_code": 0,
+          "overhead_ms": [
+            1560.354,
+            1557.191
+          ]
+        }
+      },
+      "interpretation": "Configured built-in removed or replaced. Expected undefined name on line 1, column 7."
+    },
+    "pyjson5": {
+      "version": "0.9.25",
+      "commit": "43901a8f45579b6d987245edffd8c8fd5cb6a158",
+      "source_sha256": "75a182574e69c698eb641269ce3a495d08ac96f8ed547d537f7f618d0f9e94ad",
+      "config_sha256": "ee29e1b715d85147bb2538fc27edeca4a00add09f374088578f8c2790981afd5",
+      "setup_exit": 0,
+      "audit_exit": 0,
+      "stable_baselines": 4,
+      "median_trial_overhead_ms": 1541.86,
+      "pairs": {
+        "cwd": {
+          "expected": "unchanged",
+          "observed": "unchanged",
+          "exit_code": 0,
+          "overhead_ms": [
+            1445.563,
+            1516.273
+          ]
+        },
+        "path": {
+          "expected": "unchanged",
+          "observed": "unchanged",
+          "exit_code": 0,
+          "overhead_ms": [
+            1621.192,
+            1567.446
+          ]
+        },
+        "hash-seed": {
+          "expected": "unchanged",
+          "observed": "unchanged",
+          "exit_code": 0,
+          "overhead_ms": [
+            1627.343,
+            1442.01
+          ]
+        }
+      },
+      "interpretation": "Identical serialized output on the selected input."
+    },
+    "python-qrcode": {
+      "version": "8.2",
+      "commit": "3704f57a1107dbf553a50f5b531da3859abe19cf",
+      "source_sha256": "f6fec6bf35443f07e3f76e42cbfda8a635ebea3b6637bd30c27214ea9ab30eb9",
+      "config_sha256": "b579da7ce8f332d4c5d2baf8bb2cc1b99f72d996c12855efaec0a1e2c8c41902",
+      "setup_exit": 0,
+      "audit_exit": 0,
+      "stable_baselines": 4,
+      "median_trial_overhead_ms": 1608.626,
+      "pairs": {
+        "cwd": {
+          "expected": "execution_failure",
+          "observed": "execution_failure",
+          "exit_code": 1,
+          "overhead_ms": [
+            1645.743,
+            1571.509
+          ]
+        },
+        "hash-seed": {
+          "expected": "unchanged",
+          "observed": "unchanged",
+          "exit_code": 0,
+          "overhead_ms": [
+            1683.895,
+            1466.557
+          ]
+        }
+      },
+      "interpretation": "Source package unavailable outside its root during module discovery."
+    }
+  },
+  "distinct_containers": 33,
+  "verified_absent": 33,
+  "total_audit_seconds": 58.151,
+  "pairs": 9,
+  "matches": 9,
+  "skipped": 0,
+  "inconclusive": 0,
+  "trial_overhead_ms": {
+    "n": 18,
+    "median": 1558.773,
+    "minimum": 1424.607,
+    "maximum": 1714.764,
+    "definition": "(audit - install - execute) seconds × 1000, rounded per trial to 0.001 ms"
+  },
+  "overhead_order": [
+    "forward",
+    "reverse"
+  ],
+  "setup_scope": "Source-only checks and temporary QR metadata, no package installation",
+  "confirmed_portability_defects": 0
+}

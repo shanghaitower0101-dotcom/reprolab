@@ -190,3 +190,27 @@ repositories remain outside the verified scope.
   and [five real Docker tests](../tests/test_project_integration.py), bringing
   Docker integration coverage to 19 tests. The documented project commands
   also generated fresh JSON and HTML in temporary storage.
+
+## Independent evaluation preparation
+
+- [Screening plan 01](../evaluation/README.md) proposes Pyflakes, pyjson5 and
+  python-qrcode. Configuration checks passed. A second read matched all 36
+  upstream file hashes. Static checks covered syntax, file sizes and content
+  filters. No upstream code or installer was executed. Local snapshot approval,
+  baseline checks and both measurement passes remain pending.
+
+## Independent evaluation 01 complete · 2026-12-28 UTC
+
+- All 36 manifest entries matched the three commit-pinned releases.
+  Reviewed files and raw execution evidence remain private outside Git.
+  No host target execution or upstream installer was used.
+- [Measured results](INDEPENDENT_EVALUATION.md) cover three successful initial
+  audits, 12 stable experiment baselines and 18 trials. All nine pairs
+  matched their predictions in both orders. The two lint sensitivities and
+  one source-tree discovery limitation establish no portability defect.
+  All 33 distinct containers were removed. [Sanitized JSON](independent-results.json)
+  contains fingerprints, paired results and timing residuals.
+- Ubuntu WSL ran `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`.
+  All 118 tests passed in 91.253 seconds, including 19 Docker integrations
+  with no skips. The final label inventory was empty. Both historical
+  pilot replays matched the published summary byte for byte.

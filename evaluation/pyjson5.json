@@ -1,0 +1,49 @@
+{
+  "image": "python:3.12-slim",
+  "project": {
+    "name": "pyjson5",
+    "version": "0.9.25",
+    "provenance": "https://github.com/dpranke/pyjson5/tree/v0.9.25",
+    "root": "pyjson5",
+    "files": [
+      "json5/__init__.py",
+      "json5/__main__.py",
+      "json5/tool.py",
+      "json5/arg_parser.py",
+      "json5/host.py",
+      "json5/lib.py",
+      "json5/parser.py",
+      "json5/version.py",
+      "sample.txt"
+    ]
+  },
+  "install": [
+    "python",
+    "-I",
+    "-V"
+  ],
+  "execute": [
+    "python",
+    "-P",
+    "-c",
+    "import os, sys; sys.path.insert(0, '/tmp/project'); from json5.tool import main; sys.exit(main(['--as-json', os.environ['INPUT_FILE']]))"
+  ],
+  "install_timeout": 10,
+  "execute_timeout": 10,
+  "max_output_bytes": 65536,
+  "experiments": {
+    "cwd": {
+      "expected": "unchanged"
+    },
+    "path": {
+      "key": "INPUT_FILE",
+      "expected": "unchanged"
+    },
+    "hash-seed": {
+      "expected": "unchanged"
+    }
+  },
+  "env": {
+    "INPUT_FILE": "/tmp/project/sample.txt"
+  }
+}

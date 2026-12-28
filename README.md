@@ -4,7 +4,7 @@ ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Milestone 9 infrastructure complete. Independent validation pending.**
+**Milestone 9 complete for three reviewed source snapshots.**
 Inspect Python syntax, audit reviewed local projects or bundled fixtures,
 compare fresh Docker runs and reproduce the controlled pilot.
 The [research report](docs/PILOT_REPORT.md) covers one synthetic source file.
@@ -54,9 +54,14 @@ Docker. No target code runs on the host. Resource settings can tighten the
 existing Docker limits. The project form is separate from the original
 fixture configurations, which need no additional flag.
 
-The [independent evaluation protocol](docs/PROJECT_EVALUATION.md) describes
-selection, provenance and repeat criteria. No eligible independent project
-was available locally. Demo results are excluded from both studies.
+The [independent evaluation](docs/INDEPENDENT_EVALUATION.md) covered Pyflakes
+3.2.0, pyjson5 0.9.25 and python-qrcode 8.2. All nine comparisons matched
+the predictions in both orders. Six were unchanged. Two expected lint exits
+and one source-tree import failure accounted for the other three. No
+portability defect was established. This study tested selected commands
+without package installation. See the [protocol](docs/PROJECT_EVALUATION.md)
+and [sanitized results](docs/independent-results.json). Demo results are
+excluded from both studies.
 
 ## Controlled pilot
 

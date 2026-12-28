@@ -1,0 +1,53 @@
+{
+  "image": "python:3.12-slim",
+  "project": {
+    "name": "pyflakes",
+    "version": "3.2.0",
+    "provenance": "https://github.com/PyCQA/pyflakes/tree/3.2.0",
+    "root": "pyflakes",
+    "files": [
+      "pyflakes/__init__.py",
+      "pyflakes/__main__.py",
+      "pyflakes/api.py",
+      "pyflakes/checker.py",
+      "pyflakes/messages.py",
+      "pyflakes/reporter.py",
+      "probe.txt"
+    ]
+  },
+  "install": [
+    "python",
+    "-I",
+    "-V"
+  ],
+  "execute": [
+    "python",
+    "-P",
+    "-c",
+    "import sys; sys.path.insert(0, '/tmp/project'); from pyflakes.api import main; main(prog='pyflakes')",
+    "/tmp/project/probe.txt"
+  ],
+  "install_timeout": 10,
+  "execute_timeout": 10,
+  "max_output_bytes": 65536,
+  "experiments": {
+    "cwd": {
+      "expected": "unchanged"
+    },
+    "unset": {
+      "key": "PYFLAKES_BUILTINS",
+      "expected": "execution_failure"
+    },
+    "env": {
+      "key": "PYFLAKES_BUILTINS",
+      "value": "other_marker",
+      "expected": "execution_failure"
+    },
+    "hash-seed": {
+      "expected": "unchanged"
+    }
+  },
+  "env": {
+    "PYFLAKES_BUILTINS": "review_marker"
+  }
+}

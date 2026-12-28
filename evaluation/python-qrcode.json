@@ -1,0 +1,52 @@
+{
+  "image": "python:3.12-slim",
+  "project": {
+    "name": "python-qrcode",
+    "version": "8.2",
+    "provenance": "https://github.com/lincolnloop/python-qrcode/tree/v8.2",
+    "root": "python-qrcode",
+    "files": [
+      "qrcode/__init__.py",
+      "qrcode/main.py",
+      "qrcode/console_scripts.py",
+      "qrcode/util.py",
+      "qrcode/base.py",
+      "qrcode/constants.py",
+      "qrcode/exceptions.py",
+      "qrcode/LUT.py",
+      "qrcode/image/__init__.py",
+      "qrcode/image/base.py",
+      "qrcode/compat/__init__.py",
+      "qrcode/compat/png.py",
+      "qrcode/image/pure.py",
+      "qrcode/image/styles/__init__.py",
+      "qrcode/image/styles/moduledrawers/__init__.py",
+      "qrcode/image/styles/moduledrawers/base.py",
+      "pyproject.toml"
+    ]
+  },
+  "install": [
+    "python",
+    "-I",
+    "-c",
+    "from pathlib import Path; import tomllib; p = tomllib.loads(Path('pyproject.toml').read_text())['tool']['poetry']; assert (p['name'],p['version']) == ('qrcode','8.2'); d = Path('qrcode-8.2.dist-info'); d.mkdir(); (d/'METADATA').write_text('Metadata-Version: 2.1\\nName: qrcode\\nVersion: 8.2\\n')"
+  ],
+  "execute": [
+    "python",
+    "-m",
+    "qrcode.console_scripts",
+    "--ascii",
+    "HELLO"
+  ],
+  "install_timeout": 10,
+  "execute_timeout": 10,
+  "max_output_bytes": 65536,
+  "experiments": {
+    "cwd": {
+      "expected": "execution_failure"
+    },
+    "hash-seed": {
+      "expected": "unchanged"
+    }
+  }
+}
