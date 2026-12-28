@@ -10,7 +10,9 @@ from pathlib import Path
 from .audit import audit
 from .experiments import VARIATIONS, experiment
 from .guidance import analyze
-from .records import write_json, write_record
+from .html_report import render
+from .records import write_json, write_record, write_text
+from .reports import build_report
 from .runner import run_command
 
 
@@ -67,9 +69,35 @@ def docker_cli(options: argparse.Namespace) -> int:
             "interrupted": 130}.get(record["outcome"], 1)
 
 
+def report_cli(options: argparse.Namespace) -> int:
+    try:
+        paths = [p for p in (options.json, options.html) if p is not None]
+        if not paths or len({p.resolve() for p in paths}) != len(paths):
+            raise ValueError("choose --json and/or --html with distinct output paths")
+        for path in paths:
+            if os.path.lexists(path) or not path.parent.is_dir():
+                raise ValueError(f"expected a new file in an existing directory: {path}")
+        report = build_report(options.source, options.preview)
+        if options.json:
+            write_json(options.json, report)
+        if options.html:
+            write_text(options.html, render(report))
+    except (OSError, ValueError, RecursionError, RuntimeError) as exc:
+        print(f"Report error: {exc}", file=sys.stderr)
+        return 2
+    print("Created " + ", ".join(map(str, paths)))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python3 -m reprolab")
     commands = parser.add_subparsers(required=True, dest="action")
+    report = commands.add_parser("report", help="summarize a saved record offline")
+    report.add_argument("source", type=Path, help="version 1 baseline, audit or experiment")
+    report.add_argument("--json", type=Path, metavar="FILE", help="new JSON report")
+    report.add_argument("--html", type=Path, metavar="FILE", help="new offline HTML report")
+    report.add_argument("--preview", action="store_true",
+                        help="include limited output previews, which may contain sensitive text")
     static = commands.add_parser("analyze", help="inspect Python syntax without running it")
     static.add_argument("source", type=Path, help="trusted UTF-8 Python file")
     check = commands.add_parser("audit", help="audit a trusted fixture in local Docker",
@@ -98,6 +126,10 @@ def main() -> int:
     argv = sys.argv[1:]
     boundary = argv.index("--") if "--" in argv else len(argv)
     options = parser.parse_args(argv[:boundary])
+    if options.action == "report":
+        if boundary != len(argv):
+            report.error("unexpected arguments after --")
+        return report_cli(options)
     if options.action == "analyze":
         if boundary != len(argv):
             static.error("unexpected arguments after --")

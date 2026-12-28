@@ -47,9 +47,12 @@ def write_record(
     })
 
 
-def write_json(path: Path, record: dict) -> None:
+def write_text(path: Path, text: str) -> None:
     """Create a private record without replacing an existing file."""
     with open(path, "x", encoding="utf-8",
               opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
-        json.dump(record, stream, indent=2, allow_nan=False)
-        stream.write("\n")
+        stream.write(text)
+
+
+def write_json(path: Path, record: dict) -> None:
+    write_text(path, json.dumps(record, indent=2, allow_nan=False) + "\n")

@@ -4,9 +4,57 @@ ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Milestone 5 complete.** Inspect Python syntax, run local commands, audit a trusted fixture
-or compare its behavior across fresh Docker containers. General repository
-audits remain out of scope.
+**Milestone 6 complete.** Inspect Python syntax, run local commands, audit a trusted
+fixture, compare fresh Docker runs and generate offline JSON and HTML reports.
+General repository audits remain out of scope.
+
+## Offline reports
+
+Run this trusted sample in Ubuntu WSL from the repository root with the
+[Docker prerequisites](#offline-docker-audit). Choose fresh filenames.
+
+```bash
+python3 -m reprolab experiment fixtures/sensitive.json --only cwd --only env --only python-version --record sample.json
+python3 -m reprolab report sample.json --json report.json --html report.html
+```
+
+The second command works offline with a saved version 1 local baseline,
+audit or experiment. It never executes the recorded commands or needs Docker.
+Choose either output or both. Open the self-contained HTML in a browser.
+Exit 0 means generation succeeded even if the target failed. Exit 2 signals
+an input or file error. Output files use exclusive creation with owner-only
+permissions on Linux. A write failure can leave a partial output.
+
+The reports omit command lines, environment maps, raw error strings and
+captured text by default. Retain the original private record for lossless
+evidence. Add `--preview` to include up to 2,000 characters per nonempty
+stream, with invalid UTF-8 bytes escaped. Previews mask explicit environment
+values and common credential assignments. Redaction is best effort and can
+miss arbitrary secrets or mask ordinary text. Review free text, hashes and
+previews before sharing. HTML escapes record text and uses no scripts.
+
+### JSON report schema v1
+
+Both outputs use the same ordered data. Missing scalar evidence is null or
+marked unknown. A missing stream differs from zero captured bytes. Unsupported
+versions, invalid JSON and malformed structural fields produce CLI errors.
+
+| Field | Type and meaning |
+| --- | --- |
+| `kind`, `schema_version` | String `report`, integer 1 |
+| `source_kind`, `source_sha256` | Baseline, audit or experiment and SHA-256 of original file bytes |
+| `outcome`, `baseline_check` | Overall result and optional repeated baseline finding. Experiment completion can include failed trials. |
+| `output_previews` | Boolean indicating preview mode |
+| `runs[]` | Source reference, outcome and ordered stages. Docker runs include image ID, digest and cleanup status. |
+| `runs[].stages[]` | Reference, recorded status, outcome, integer exit code, duration and timeout in seconds, reason and stdout/stderr objects |
+| `stdout`, `stderr` | Byte count and SHA-256 of decoded bytes, optional preview and truncation flag, or a decoding error |
+| `trials[]` | Reference, ID, factor, comparison finding, skip reason and changed field names in execution order |
+| `diagnostics[]` | Rule ID, status, optional trial, observation, hypothesis, suggestion and evidence paths. Missing references mark a finding inconclusive. |
+| `guidance[]` | Static rule ID, line, suggested trial, observation and suggestion where available |
+
+References use source fields and zero-based indices, for example
+`trials[0].audit.execute.exit_code`. The root baseline uses `$`.
+Reports preserve recorded judgments and cannot verify a record's authenticity.
 
 ## AST guidance and diagnostics
 
@@ -328,7 +376,7 @@ the following command. Docker or image availability failures then fail tests.
 wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v"
 ```
 
-The [verified run](docs/PROGRESS.md) passed all 62 tests, including 13
+The [verified run](docs/PROGRESS.md) passed all 69 tests, including 13
 real Docker tests. The integration suite uses only trusted fixtures and
 local probes.
 

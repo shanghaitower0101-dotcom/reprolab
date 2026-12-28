@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 5 are complete. Later milestones are proposals.
+Milestones 0 through 6 are complete. The empirical pilot is proposed.
 
 ## 0 — Project initialisation
 
@@ -70,6 +70,9 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 - Both formats show matching outcomes, evidence references and hypotheses.
   Test skipped steps, timeouts, sensitive value redaction and HTML escaping.
 - Document the JSON schema and demonstrate both reports on a trusted sample.
+- [Verification](PROGRESS.md) passed all 69 tests. The [report example and
+  schema](../README.md#offline-reports) cover offline generation from existing
+  records, optional output previews and redaction limitations.
 
 ## 7 — Empirical pilot
 

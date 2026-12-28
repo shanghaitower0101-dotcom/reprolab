@@ -98,6 +98,21 @@
   failure for the sensitive program and no observed diagnostics for the
   control sharing its source. A static hint cannot identify the executed branch.
 
-## Next — Milestone 6
+## Milestone 6 complete — JSON and HTML reports
 
-Plan JSON and HTML reports using the recorded evidence.
+- The [report command](../README.md#offline-reports) reads existing local,
+  audit and experiment evidence and produces matching JSON and offline HTML.
+  See the [v1 schema](../README.md#json-report-schema-v1). Raw streams stay
+  in the original record. Optional output previews require review before sharing.
+- The trusted sensitive fixture demonstrated a cwd execution failure, a label
+  output change and a skipped Python version trial. Both generated reports
+  showed the evidence paths and the separate directory hypothesis.
+- Ubuntu WSL ran `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`.
+  All 69 tests passed in 56.339 seconds with zero skips, including 13 real
+  Docker integrations. Seven [report tests](../tests/test_reports.py) cover
+  CLI generation, parity, sensitive output, escaping, binary evidence,
+  incomplete records, invalid inputs, timeouts, skips and file protection.
+
+## Next — Milestone 7
+
+Define the empirical pilot protocol before collecting data.
