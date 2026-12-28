@@ -83,6 +83,21 @@
   recorded as skipped in the experiments. Only its selection logic was tested
   with a simulated alternative. No cross-version result is claimed.
 
-## Next — Milestone 5
+## Milestone 5 complete — AST guidance and diagnostics
 
-Plan AST guidance and evidence-based diagnostics using the roadmap.
+- Added [source-only guidance](../reprolab/guidance.py) and
+  [runtime rules](../reprolab/diagnostics.py). See [CLI usage and rule IDs](../README.md#ast-guidance-and-diagnostics).
+  Version 1 audit and experiment records include separate hints and findings.
+- In Ubuntu WSL, `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`
+  passed all 62 tests in 58.088 seconds with no skips. The 55 previous tests
+  include 13 real Docker integrations. Seven new tests cover AST behavior,
+  non-execution and diagnostic boundaries. Syntax-error continuation used a
+  mocked audit backend.
+- The static CLI suggested directory trials at lines 10 and 16 of
+  `fixtures/assumptions.py`. Real Docker comparisons produced a directory
+  failure for the sensitive program and no observed diagnostics for the
+  control sharing its source. A static hint cannot identify the executed branch.
+
+## Next — Milestone 6
+
+Plan JSON and HTML reports using the recorded evidence.

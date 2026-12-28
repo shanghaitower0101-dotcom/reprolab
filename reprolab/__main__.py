@@ -1,6 +1,7 @@
 """Command-line entry point for trusted local runs."""
 
 import argparse
+import json
 import os
 import signal
 import sys
@@ -8,6 +9,7 @@ from pathlib import Path
 
 from .audit import audit
 from .experiments import VARIATIONS, experiment
+from .guidance import analyze
 from .records import write_json, write_record
 from .runner import run_command
 
@@ -36,6 +38,13 @@ def docker_cli(options: argparse.Namespace) -> int:
         return 2
     finally:
         signal.signal(signal.SIGTERM, previous)
+    analysis = record["analysis"]
+    if analysis["status"] == "parse_error":
+        print(f"AST002: {analysis['error']['message']}")
+    elif analysis["hints"]:
+        print("AST001: relative path candidates, suggested trial: cwd")
+    for finding in record["diagnostics"]:
+        print(f"{finding['rule_id']} [{finding['status']}] {finding['observation']}")
     if options.action == "experiment":
         print(f"Baseline: {record['baseline']['outcome']}")
         if record["baseline_check"]:
@@ -61,6 +70,8 @@ def docker_cli(options: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python3 -m reprolab")
     commands = parser.add_subparsers(required=True, dest="action")
+    static = commands.add_parser("analyze", help="inspect Python syntax without running it")
+    static.add_argument("source", type=Path, help="trusted UTF-8 Python file")
     check = commands.add_parser("audit", help="audit a trusted fixture in local Docker",
                                 allow_abbrev=False)
     check.add_argument("config", type=Path, help="trusted JSON audit configuration")
@@ -87,6 +98,16 @@ def main() -> int:
     argv = sys.argv[1:]
     boundary = argv.index("--") if "--" in argv else len(argv)
     options = parser.parse_args(argv[:boundary])
+    if options.action == "analyze":
+        if boundary != len(argv):
+            static.error("unexpected arguments after --")
+        try:
+            source = options.source.read_text(encoding="utf-8")
+        except (OSError, ValueError) as exc:
+            static.error(str(exc))
+        result = analyze(source, str(options.source))
+        print(json.dumps(result, indent=2))
+        return int(result["status"] == "parse_error")
     if options.action in ("audit", "experiment"):
         if boundary != len(argv):
             parser.error("specify commands in the audit configuration")

@@ -7,6 +7,8 @@ import uuid
 from pathlib import Path
 
 from . import docker
+from .diagnostics import audit_findings
+from .guidance import analyze
 from .records import host_metadata
 
 
@@ -42,7 +44,12 @@ def load_inputs(path: Path) -> tuple[dict, str]:
 
 
 def audit(path: Path) -> dict:
-    return run_audit(*load_inputs(path))
+    config, source = load_inputs(path)
+    guidance = analyze(source, config["fixture"])
+    record = run_audit(config, source)
+    record["analysis"] = guidance
+    record["diagnostics"] = audit_findings(record)
+    return record
 
 
 def run_audit(config: dict, fixture: str, *, context: dict | None = None,

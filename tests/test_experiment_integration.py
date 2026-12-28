@@ -60,6 +60,11 @@ class ExperimentIntegration(unittest.TestCase):
 
     def test_sensitive_fixture(self):
         record = self.perform("sensitive")
+        findings = {f["trial"]: f for f in record["diagnostics"]}
+        self.assertEqual(findings["cwd"]["rule_id"], "EXP003")
+        self.assertIn("hypothesis", findings["unset"])
+        self.assertEqual(findings["env"]["rule_id"], "EXP005")
+        self.assertIn("baseline.execute", findings["cwd"]["evidence"])
         self.assertEqual(record["baseline_check"]["finding"], "unchanged")
         trials = {trial["id"]: trial for trial in record["trials"]}
         for key, evidence in (("cwd", b"FileNotFoundError"), ("unset", b"KeyError"),
@@ -86,6 +91,8 @@ class ExperimentIntegration(unittest.TestCase):
 
     def test_negative_control(self):
         record = self.perform("robust")
+        self.assertTrue(record["analysis"]["hints"])
+        self.assertFalse(any(f["status"] == "observed" for f in record["diagnostics"]))
         self.assertEqual(record["outcome"], "completed")
         for item in record["trials"]:
             if item["id"] != "python-version" or item["audit"]:
@@ -95,6 +102,7 @@ class ExperimentIntegration(unittest.TestCase):
         record = self.perform("sensitive", "unset", "env",
                               execute=["python", "/tmp/fixture.py", "wait"], execute_timeout=1)
         self.assertEqual(record["selected"], ["unset", "env"])
+        self.assertEqual(record["diagnostics"][0]["rule_id"], "EXP004")
         self.assertEqual([t["finding"] for t in record["trials"]], ["timeout", "unchanged"])
 
     def test_failed_install(self):

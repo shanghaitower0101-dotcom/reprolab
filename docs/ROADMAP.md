@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 4 are complete. Later milestones are proposals.
+Milestones 0 through 5 are complete. Later milestones are proposals.
 
 ## 0 — Project initialisation
 
@@ -61,6 +61,9 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
   a syntax error is recorded without aborting the audit.
 - Verify that a static hint alone cannot generate a confirmed finding.
   Rules cite observed results and flag inconclusive comparisons.
+- [Verification](PROGRESS.md) passed all 62 tests. The [rule list](../README.md#ast-guidance-and-diagnostics)
+  covers literal path suggestions, parse errors, stage outcomes and comparisons.
+  Runtime findings keep possible explanations separate from observations.
 
 ## 6 — JSON and HTML reports
 

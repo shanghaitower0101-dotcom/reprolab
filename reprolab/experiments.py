@@ -5,6 +5,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .audit import load_inputs, run_audit
+from .diagnostics import experiment_findings
+from .guidance import analyze
 
 
 BASELINE = {
@@ -77,6 +79,7 @@ def experiment(path: Path, selected: list[str] | None = None) -> dict:
     ids = list(dict.fromkeys(selected or VARIATIONS))
     if any(key not in VARIATIONS for key in ids):
         raise ValueError("unknown experiment")
+    guidance = analyze(fixture, config["fixture"])
     baseline = run_audit(config, fixture, context=BASELINE)
     record = {
         "kind": "experiment", "schema_version": 1, "selected": ids,
@@ -120,4 +123,6 @@ def experiment(path: Path, selected: list[str] | None = None) -> dict:
         item.update(compare(baseline, trial))
         if trial["outcome"] in INFRA | {"interrupted"}:
             record["outcome"] = trial["outcome"]
+    record["analysis"] = guidance
+    record["diagnostics"] = experiment_findings(record)
     return record

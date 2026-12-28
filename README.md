@@ -4,9 +4,47 @@ ReproLab is a local command-line tool being developed to investigate whether a
 Python project runs in a clean Linux environment and which environmental
 conditions affect its behavior.
 
-**Milestone 4 complete.** Run local commands, audit a trusted Python fixture
+**Milestone 5 complete.** Inspect Python syntax, run local commands, audit a trusted fixture
 or compare its behavior across fresh Docker containers. General repository
 audits remain out of scope.
+
+## AST guidance and diagnostics
+
+From the project root in Ubuntu WSL, inspect a trusted UTF-8 file locally.
+The first command only parses source. The second runs the suggested Docker
+trial and requires a fresh record path.
+
+```bash
+python3 -m reprolab analyze fixtures/assumptions.py
+python3 -m reprolab experiment fixtures/sensitive.json --only cwd --record cwd-check.json
+```
+
+`analyze` emits JSON on stdout and exits 0 on parse success, 1 on a parse
+error or 2 on a usage or file error. It never imports or executes the input.
+Audits and experiments also parse their fixture and add optional top-level
+`analysis` and `diagnostics` fields to version 1 records. A parse error
+is recorded and leaves the trusted execution workflow in control of its
+own outcome. Hints never change the experiments selected or their results.
+
+| Rule | Evidence and interpretation |
+| --- | --- |
+| AST001 | A literal relative path in `open` or a direct pathlib file operation suggests `cwd`. |
+| AST002 | The parser could not construct a tree. Check the reported message and line. |
+| RUN001 / RUN002 | An install or execution stage failed or timed out, respectively. |
+| RUN003 | Interruption, infrastructure or cleanup prevented a reliable audit conclusion. |
+| EXP001 / EXP002 | Baseline or trial evidence is inconclusive, including skipped trials. |
+| EXP003 / EXP004 / EXP005 | Execution failed, timed out or changed output against matching successful baselines. |
+
+Runtime entries link to evidence by field path in the same record, including
+zero-based trial indices. Each includes an observation and a suggested next
+check. Possible explanations are labeled `hypothesis`. Unchanged trials
+retain their comparison evidence without generating a diagnostic.
+
+The parser checks the whole file, including functions that never run. It
+does not resolve dynamic paths, arbitrary wrappers or all name bindings.
+For example, both control programs share a source file with relative reads.
+Only the sensitive program failed in the verified directory trial. A single
+variation cannot establish the cause or prove a defect.
 
 ## AssumptionBreaker experiments
 
@@ -290,7 +328,7 @@ the following command. Docker or image availability failures then fail tests.
 wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v"
 ```
 
-The [verified run](docs/PROGRESS.md) passed all 55 tests, including 13
+The [verified run](docs/PROGRESS.md) passed all 62 tests, including 13
 real Docker tests. The integration suite uses only trusted fixtures and
 local probes.
 
@@ -308,7 +346,7 @@ to reproduce and inspect.
 - **AssumptionBreaker** checks baseline stability and changes one condition
   at a time, such as the working directory or an environment variable.
 
-Both engines use the same execution records. Rule-based diagnostics will
+Both engines use the same execution records. Rule-based diagnostics
 link findings to those records and distinguish observations from possible
 explanations. The long-term goal is an empirical study of reproducibility
 across open-source Python projects.
