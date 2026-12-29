@@ -13,7 +13,13 @@ from .records import host_metadata, unique_object, valid_result
 from .runner import DEFAULT_LIMIT
 
 
-FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+# Wheels keep the reviewed files together inside the package. Source checkouts
+# use the same relative layout directly under the repository root.
+_PACKAGE = Path(__file__).resolve().parent
+RESOURCES = _PACKAGE / "resources"
+if not RESOURCES.is_dir() and (_PACKAGE.parent / "pyproject.toml").is_file():
+    RESOURCES = _PACKAGE.parent
+FIXTURES = RESOURCES / "fixtures"
 TRUSTED = ("demo.py", "assumptions.py")
 
 

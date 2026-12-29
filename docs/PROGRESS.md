@@ -37,7 +37,7 @@
 ## Milestone 3 complete — Docker isolation and Reproducibility Engine
 
 - Added [trusted fixtures](../fixtures/demo.py), a [Docker CLI backend](../reprolab/docker.py)
-  and [two-stage audits](../reprolab/audit.py). See the [README](../README.md#offline-docker-audit)
+  and [two-stage audits](../reprolab/audit.py). See the [README](../REFERENCE.md#offline-docker-audit)
   for configuration, CLI examples, JSON fields and isolation limits.
 - Ubuntu WSL host Python 3.12.3, Docker Engine 29.10.2 and container Python
   3.12.16 were observed. The verified local `python:3.12-slim` image returned
@@ -66,7 +66,7 @@
 
 - Added [experiment orchestration](../reprolab/experiments.py), the
   [trusted controls](../fixtures/assumptions.py) and a CLI with exclusive
-  JSON records. See [usage and comparison rules](../README.md#assumptionbreaker-experiments).
+  JSON records. See [usage and comparison rules](../REFERENCE.md#assumptionbreaker-experiments).
 - Ubuntu WSL ran `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`.
   All 55 tests passed in 64.127 seconds with zero skips. The original 43
   tests were preserved. The additions include eight [local tests](../tests/test_experiments.py)
@@ -86,7 +86,7 @@
 ## Milestone 5 complete — AST guidance and diagnostics
 
 - Added [source-only guidance](../reprolab/guidance.py) and
-  [runtime rules](../reprolab/diagnostics.py). See [CLI usage and rule IDs](../README.md#ast-guidance-and-diagnostics).
+  [runtime rules](../reprolab/diagnostics.py). See [CLI usage and rule IDs](../REFERENCE.md#ast-guidance-and-diagnostics).
   Version 1 audit and experiment records include separate hints and findings.
 - In Ubuntu WSL, `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`
   passed all 62 tests in 58.088 seconds with no skips. The 55 previous tests
@@ -100,9 +100,9 @@
 
 ## Milestone 6 complete — JSON and HTML reports
 
-- The [report command](../README.md#offline-reports) reads existing local,
+- The [report command](../REFERENCE.md#offline-reports) reads existing local,
   audit and experiment evidence and produces matching JSON and offline HTML.
-  See the [v1 schema](../README.md#json-report-schema-v1). Raw streams stay
+  See the [v1 schema](../REFERENCE.md#json-report-schema-v1). Raw streams stay
   in the original record. Optional output previews require review before sharing.
 - The trusted sensitive fixture demonstrated a cwd execution failure, a label
   output change and a skipped Python version trial. Both generated reports
@@ -214,3 +214,28 @@ repositories remain outside the verified scope.
   All 118 tests passed in 91.253 seconds, including 19 Docker integrations
   with no skips. The final label inventory was empty. Both historical
   pilot replays matched the published summary byte for byte.
+
+## Milestone 10 — Release preparation
+
+- Built the 0.1.0 source distribution and wheel in temporary Ubuntu WSL
+  environments. Installed the wheel outside the checkout. Verified the
+  console script, module entry point, packaged inputs, trusted fixture audit
+  and Word ledger experiment. The runtime has no third-party dependencies.
+- The [demo report](../examples/reports/ledger.html) and [paired JSON](../examples/reports/ledger.json)
+  came from one installed CLI run with previews disabled. Two successful
+  baselines agreed. Seven trials matched predictions, including an expected
+  write failure. The second interpreter was unavailable. All nine executed
+  runs reported verified transfers and absent containers.
+- Python 3.12.3 ran `REPROLAB_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v`.
+  All 125 tests passed in 93.176 seconds, including 19 Docker integrations,
+  with no skips. Raw and compact historical inputs each reproduced the
+  published pilot summary byte for byte. No research data changed.
+- The [workflow](../.github/workflows/ci.yml) defines ordinary tests,
+  distribution verification and Docker integrations. Hosted CI and the
+  additional interpreter versions have not been verified locally.
+- The local history review found historical checkout paths and personal
+  commit metadata. A pattern scan found no apparent live credentials or
+  raw audit records. This cannot guarantee their absence. Review disclosure
+  before publication and configure private reporting. No release has been published.
+- Adopted the [MIT License](../LICENSE) for ReproLab and declared it in
+  the package metadata for source and wheel distributions.

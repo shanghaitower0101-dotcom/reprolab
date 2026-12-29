@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>ReproLab | Execution report</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(12px,4vw,48px);max-width:1080px;background:#f3f6f8;
+color:#172d42;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#102b45;color:white;padding:clamp(16px,4vw,36px);border-radius:16px;
+border-top:5px solid #35c2ab}
+header b{font-size:.8rem;letter-spacing:.14em;color:#94f3df}
+h1,h2,h3,p{margin:.4rem 0}h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2}
+h2{margin:2rem 0 .75rem;letter-spacing:-.025em}h3{color:#075b60;font-size:1.1rem}
+nav{display:flex;gap:1.25rem;flex-wrap:wrap;margin:1rem 0}a{color:#075b60;font-weight:650}
+article,.table{background:white;border:1px solid #d4dfe6;border-radius:12px;margin:.8rem 0}
+article{padding:1rem 1.25rem;break-inside:avoid}
+small,footer{color:#476179}code,pre{font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+pre{background:#edf3f7;padding:.8rem}section{border-top:1px solid #cedbe3;margin-top:1rem}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.92rem}
+th,td{padding:.85rem;vertical-align:top;border-bottom:1px solid #e3ebee}
+thead{background:#e4edf2}tbody tr:last-child>*{border:0}table small{display:block;margin-top:.3rem}
+span{display:inline-block;padding:.15rem .6rem;border-radius:6px;background:#e8edf2;
+color:#394d62;font-size:.84rem;font-weight:650}
+.match{color:#075344;background:#d6f5eb}.review{color:#89380f;background:#fff0d7}
+footer{padding:1.2rem 0}
+@media(max-width:680px){table{min-width:600px}article{padding:.75rem}}
+@media print{body,header,header b{color:black;background:white}nav{display:none}
+.table{overflow:visible}table{min-width:0;font-size:9pt}th,td{padding:.35rem}}
+</style></head><body>
+<header><b>REPROLAB &nbsp; / &nbsp; EXECUTION REPORT</b>
+<h1>Experiment · completed</h1>
+<p>Recorded runs · 9 &nbsp; Diagnostics · 4</p>
+Record SHA-256 <code>a870d9f722f08155e302f9773e58cc8ef0b356cb7d067cfdd1a80bc54a895f8a</code></header>
+<nav aria-label="Report sections">
+<a href="#trials">Trials</a>
+<a href="#findings">Findings</a><a href="#evidence">Evidence</a></nav>
+<h2>Word ledger · 1.0</h2><p>Declared provenance · ReproLab demonstration only</p><p>Source tree SHA-256 <code>7cace4b4f0744f9268dda255caf4e94bc1f623904d59b5d1bce9ffd6a203ab62</code></p><p>Configuration SHA-256 <code>7e8aef5ff8b014197e5902016e68937bfa5a21155e5e6088b1ca7768a8c84368</code></p>
+<p>Trusted local snapshot only. Provenance is supplied by the reviewer.</p>
+<p>A changed stream alone does not establish a defect.</p>
+<p>Baseline comparison · unchanged</p>
+<h2 id="trials">Trial outcomes</h2>
+<p>Completion describes the experiment. A trial can fail as predicted. A dash means no prediction was recorded.</p>
+<div class="table" role="region" aria-label="Trial outcomes" tabindex="0"><table><thead><tr><th>Trial</th><th>Predicted</th><th>Observed</th><th>Assessment</th></tr></thead><tbody><tr><th scope="row">cwd<small>trials[0] · cwd</small></th><td>unchanged</td><td><strong>unchanged</strong></td><td><span class="match">As expected</span></td></tr><tr><th scope="row">unset<small>trials[1] · LEDGER_STYLE</small></th><td>unchanged</td><td><strong>unchanged</strong></td><td><span class="match">As expected</span></td></tr><tr><th scope="row">env<small>trials[2] · LEDGER_STYLE</small></th><td>changed_output</td><td><strong>changed_output</strong><small>Changed · execute.stdout_base64</small></td><td><span class="match">As expected</span></td></tr><tr><th scope="row">timezone<small>trials[3] · TZ</small></th><td>changed_output</td><td><strong>changed_output</strong><small>Changed · execute.stdout_base64</small></td><td><span class="match">As expected</span></td></tr><tr><th scope="row">path<small>trials[4] · LEDGER_INPUT</small></th><td>unchanged</td><td><strong>unchanged</strong></td><td><span class="match">As expected</span></td></tr><tr><th scope="row">permissions<small>trials[5] · output_mode</small></th><td>execution_failure</td><td><strong>execution_failure</strong><small>Changed · execute.exit_code, execute.stdout_base64, execute.stderr_base64</small></td><td><span class="match">As expected</span></td></tr><tr><th scope="row">hash-seed<small>trials[6] · PYTHONHASHSEED</small></th><td>unchanged</td><td><strong>unchanged</strong></td><td><span class="match">As expected</span></td></tr><tr><th scope="row">python-version<small>trials[7] · interpreter</small></th><td>—</td><td><strong>skipped</strong><small>No applicable second Python minor in the approved image</small></td><td><span class="">Not evaluated</span></td></tr></tbody></table></div>
+<h2 id="findings">Runtime findings</h2>
+<article><h3>EXP005 · observed</h3>
+<p><b>Trial</b> · env</p>
+<p><b>Observation</b> · LEDGER_STYLE trial returned changed_output.</p>
+<p><b>Recommendation</b> · This matches the declared expectation. Confirm against the documented behavior.</p>
+<small>Source evidence · <code>baseline.execute, baseline_check, trials[2], trials[2].audit.execute.stdout_base64</code></small></article>
+<article><h3>EXP005 · observed</h3>
+<p><b>Trial</b> · timezone</p>
+<p><b>Observation</b> · TZ trial returned changed_output.</p>
+<p><b>Recommendation</b> · This matches the declared expectation. Confirm against the documented behavior.</p>
+<small>Source evidence · <code>baseline.execute, baseline_check, trials[3], trials[3].audit.execute.stdout_base64</code></small></article>
+<article><h3>EXP003 · observed</h3>
+<p><b>Trial</b> · permissions</p>
+<p><b>Observation</b> · output_mode trial returned execution_failure.</p>
+<p><b>Recommendation</b> · This matches the declared expectation. Confirm against the documented behavior.</p>
+<small>Source evidence · <code>baseline.execute, baseline_check, trials[5], trials[5].audit.execute.exit_code, trials[5].audit.execute.stdout_base64, trials[5].audit.execute.stderr_base64</code></small></article>
+<article><h3>EXP002 · inconclusive</h3>
+<p><b>Trial</b> · python-version</p>
+<p><b>Observation</b> · No applicable second Python minor in the approved image</p>
+<p><b>Recommendation</b> · Check trial availability, setup and cleanup before repeating.</p>
+<small>Source evidence · <code>baseline.execute, baseline_check, trials[7]</code></small></article>
+<h2 id="evidence">Execution evidence</h2>
+<article><h3>baseline · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>baseline.install · success</h3><p>Status completed · Exit 0 · Seconds 0.09080043900030432 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>baseline.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.12015421400064952 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<article><h3>baseline_repeat · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>baseline_repeat.install · success</h3><p>Status completed · Exit 0 · Seconds 0.08457661199645372 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>baseline_repeat.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.12002674500035937 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<article><h3>trials[0].audit · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>trials[0].audit.install · success</h3><p>Status completed · Exit 0 · Seconds 0.08088691600278253 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>trials[0].audit.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.13634076900052605 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<article><h3>trials[1].audit · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>trials[1].audit.install · success</h3><p>Status completed · Exit 0 · Seconds 0.05653086700112908 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>trials[1].audit.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.114660946001095 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<article><h3>trials[2].audit · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>trials[2].audit.install · success</h3><p>Status completed · Exit 0 · Seconds 0.08551109600011841 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>trials[2].audit.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.1701586689996475 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>e02bf94adebb265a03a6ae2c0f9416b5359f66b4e201b3c2e404b3f697219285</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<article><h3>trials[3].audit · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>trials[3].audit.install · success</h3><p>Status completed · Exit 0 · Seconds 0.08935653100343188 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>trials[3].audit.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.1239978230005363 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>37b41b1c07a5117e46a7aca48df3ece06ef3a80dd9ce14b917ad9df10210711d</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<article><h3>trials[4].audit · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>trials[4].audit.install · success</h3><p>Status completed · Exit 0 · Seconds 0.08697668600143516 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>trials[4].audit.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.14321498199933558 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<article><h3>trials[5].audit · execute_failed</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>trials[5].audit.install · success</h3><p>Status completed · Exit 0 · Seconds 0.14095282700145617 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>trials[5].audit.execute · failed</h3><p>Status completed · Exit 1 · Seconds 0.125621092000074 · Limit 5</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 694 bytes · SHA-256 <code>cc25464315b9ade9c0d1bbfe3ee18ef342d9f56d18dc2d76b1d1cdfdb6aee456</code></small><br>
+</section>
+</article>
+<article><h3>trials[6].audit · success</h3>
+<p>Transfer verified · True</p>
+<p>Cleanup · absent</p><small>Image · sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14<br>Digest · python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14</small>
+<section><h3>trials[6].audit.install · success</h3><p>Status completed · Exit 0 · Seconds 0.08396210200226051 · Limit 10</p>
+<small>stdout · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+<section><h3>trials[6].audit.execute · success</h3><p>Status completed · Exit 0 · Seconds 0.12013456899876473 · Limit 5</p>
+<small>stdout · 44 bytes · SHA-256 <code>8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9</code></small><br>
+<small>stderr · 0 bytes · SHA-256 <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></small><br>
+</section>
+</article>
+<footer>ReproLab · Report v1 · Review for sensitive content before sharing.</footer></body></html>

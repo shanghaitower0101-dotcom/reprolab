@@ -1,0 +1,81 @@
+name: ReproLab CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test without Docker
+        run: python -m unittest discover -s tests -v
+
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Build source distribution and wheel
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Install wheel and check bundled inputs outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/installed"
+          source "$RUNNER_TEMP/installed/bin/activate"
+          python -m pip install --no-index --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          python -m pip check
+          reprolab --help
+          test "$(reprolab --version)" = "$(python -m reprolab --version)"
+          data=$(reprolab resources)
+          reprolab analyze "$data/fixtures/assumptions.py"
+          cmp "$data/docs/PILOT_PROTOCOL.md" "$GITHUB_WORKSPACE/docs/PILOT_PROTOCOL.md"
+          python "$GITHUB_WORKSPACE/tests/test_distribution.py"
+          reprolab pilot summarize "$GITHUB_WORKSPACE/docs/pilot-observations.json" --output replay.json
+          cmp replay.json "$GITHUB_WORKSPACE/docs/pilot-summary.json"
+
+  docker:
+    # Reserve container workloads for pushes and in-repository pull requests.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Require a working daemon and prepare the approved image
+        run: |
+          docker version
+          docker pull python:3.12-slim
+          docker image inspect python:3.12-slim --format '{{.Id}} {{json .RepoDigests}}'
+      - name: Run real Docker integrations
+        env:
+          REPROLAB_DOCKER_TESTS: "1"
+        run: python -m unittest discover -s tests -p 'test_*integration.py' -v
+      - name: Check for leftover audit containers
+        if: always()
+        run: |
+          remaining=$(docker ps -aq --filter label=reprolab.audit)
+          test -z "$remaining"

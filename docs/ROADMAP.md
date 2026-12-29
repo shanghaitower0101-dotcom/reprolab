@@ -1,7 +1,7 @@
 # Implementation roadmap
 
 Each milestone ends when its acceptance criteria can be demonstrated.
-Milestones 0 through 9 are complete for the documented scope.
+Milestones 0 through 10 are implemented for the documented scope.
 
 ## 0 — Project initialisation
 
@@ -30,7 +30,7 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 - Save a versioned JSON record with the command, host runtime, directory,
   explicit overrides, timeout and result. Mark the target runtime unknown.
 - Verify lossless stream recovery, unchanged parent state, CLI exit codes
-  and refusal to overwrite existing records. See the [format](../README.md#baseline-json-version-1).
+  and refusal to overwrite existing records. See the [format](../REFERENCE.md#baseline-json-version-1).
 
 ## 3 — Docker isolation and the Reproducibility Engine
 
@@ -40,7 +40,7 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 - Record image ID and digest, inspected isolation settings, per-stage evidence
   and verified removal. Exercise both stage timeouts, client failure and interruption.
 - [Verification](PROGRESS.md) passed with 43 tests including nine Docker
-  integrations. [Usage and limits](../README.md#offline-docker-audit) apply
+  integrations. [Usage and limits](../REFERENCE.md#offline-docker-audit) apply
   to trusted fixtures only. Untrusted execution remains outside scope.
 
 ## 4 — AssumptionBreaker
@@ -53,7 +53,7 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 - [Verification](PROGRESS.md) passed with 55 tests. Seven variations ran
   against sensitive and robust fixtures. The Python version variation was
   skipped because the approved image contained one minor version. See
-  [CLI usage and limits](../README.md#assumptionbreaker-experiments).
+  [CLI usage and limits](../REFERENCE.md#assumptionbreaker-experiments).
 
 ## 5 — AST guidance and diagnostics
 
@@ -61,7 +61,7 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
   a syntax error is recorded without aborting the audit.
 - Verify that a static hint alone cannot generate a confirmed finding.
   Rules cite observed results and flag inconclusive comparisons.
-- [Verification](PROGRESS.md) passed all 62 tests. The [rule list](../README.md#ast-guidance-and-diagnostics)
+- [Verification](PROGRESS.md) passed all 62 tests. The [rule list](../REFERENCE.md#ast-guidance-and-diagnostics)
   covers literal path suggestions, parse errors, stage outcomes and comparisons.
   Runtime findings keep possible explanations separate from observations.
 
@@ -71,7 +71,7 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
   Test skipped steps, timeouts, sensitive value redaction and HTML escaping.
 - Document the JSON schema and demonstrate both reports on a trusted sample.
 - [Verification](PROGRESS.md) passed all 69 tests. The [report example and
-  schema](../README.md#offline-reports) cover offline generation from existing
+  schema](../REFERENCE.md#offline-reports) cover offline generation from existing
   records, optional output previews and redaction limitations.
 
 ## 7 — Empirical pilot
@@ -82,7 +82,7 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
   inconclusive results and limitations alongside the procedure.
 - [Protocol](PILOT_PROTOCOL.md) and [research report](PILOT_REPORT.md)
   document six controlled experiments, 21 eligible pairs and three excluded
-  version pairs. [Offline regeneration](../README.md#controlled-pilot)
+  version pairs. [Offline regeneration](../REFERENCE.md#controlled-pilot)
   reproduced the published aggregate exactly.
 
 ## 8 — Reliability hardening
@@ -114,3 +114,18 @@ monotonic clock for elapsed time so wall-clock adjustments cannot skew it.
 
 Unreviewed targets, arbitrary repository downloads and general remote execution
 remain outside scope.
+
+## 10 — Release preparation
+
+- Build a 0.1.0 source distribution and wheel. Verify both CLI entry
+  points, the fixtures, demonstration files and pinned protocol outside
+  the checkout with a standard-library-only runtime.
+- Separate ordinary tests, package verification and real Docker checks in
+  [CI](../.github/workflows/ci.yml). Remote results remain unverified.
+- Provide a [quick start](../README.md#evaluator-quick-start), sanitized
+  [report pair](../README.md#offline-reports), [reference](../REFERENCE.md),
+  [contribution guide](../CONTRIBUTING.md), [security policy](../SECURITY.md)
+  and [changelog](../CHANGELOG.md). Preserve published research evidence.
+- Include the [MIT License](../LICENSE) in source and wheel distributions.
+- Before public release, review privacy and reporting
+  settings, and verify hosted checks. No publication is part of this milestone.

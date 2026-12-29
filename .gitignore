@@ -26,5 +26,15 @@ coverage.xml
 .mypy_cache/
 .ruff_cache/
 
-# Private pilot records and local reproductions
+# Keep local evidence and temporary reports out of Git. Reviewed configurations
+# and sanitized examples live in their own subdirectories.
 /.pilot/
+/artifacts/
+/private/
+/*.json
+/*.html
+*.whl
+*.tar.gz
+.venv-*/
+*.pem
+*.key

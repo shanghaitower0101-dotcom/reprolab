@@ -7,7 +7,8 @@ import signal
 import sys
 from pathlib import Path
 
-from .audit import audit
+from . import __version__
+from .audit import RESOURCES, audit
 from .experiments import VARIATIONS, experiment
 from .guidance import analyze
 from .html_report import render
@@ -97,8 +98,13 @@ def report_cli(options: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="python3 -m reprolab")
+    parser = argparse.ArgumentParser(
+        prog="python3 -m reprolab" if __name__ == "__main__" else "reprolab",
+        description="Audit trusted Python programs and compare controlled Linux runs.",
+    )
+    parser.add_argument("--version", action="version", version=f"reprolab {__version__}")
     commands = parser.add_subparsers(required=True, dest="action")
+    commands.add_parser("resources", help="print the directory containing bundled fixtures and examples")
     pilot = commands.add_parser("pilot", help="collect or summarize the controlled pilot")
     operations = pilot.add_subparsers(required=True, dest="operation")
     collect = operations.add_parser("collect", help="run trusted Docker trials")
@@ -146,6 +152,11 @@ def main() -> int:
     argv = sys.argv[1:]
     boundary = argv.index("--") if "--" in argv else len(argv)
     options = parser.parse_args(argv[:boundary])
+    if options.action == "resources":
+        if boundary != len(argv):
+            parser.error("resources takes no arguments")
+        print(RESOURCES)
+        return 0
     if options.action == "pilot":
         if boundary != len(argv):
             pilot.error("unexpected arguments after --")

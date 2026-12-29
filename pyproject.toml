@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reprolab"
+dynamic = ["version"]
+description = "Audit trusted Python commands and compare controlled Linux environments"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+]
+
+[project.scripts]
+reprolab = "reprolab.__main__:main"
+
+[tool.hatch.version]
+path = "reprolab/__init__.py"
+
+# Keep the same runtime inputs in both artifacts. Never glob private records.
+[tool.hatch.build]
+include = [
+    "/reprolab/*.py",
+    "/fixtures/assumptions.py",
+    "/fixtures/demo.py",
+    "/fixtures/success.json",
+    "/fixtures/install-failure.json",
+    "/fixtures/execution-failure.json",
+    "/fixtures/timeout.json",
+    "/fixtures/robust.json",
+    "/fixtures/sensitive.json",
+    "/fixtures/wait.json",
+    "/examples/ledger.json",
+    "/examples/minimal.json",
+    "/examples/ledger/install.py",
+    "/examples/ledger/app/main.py",
+    "/examples/ledger/app/words.py",
+    "/examples/ledger/data/notes.txt",
+    "/docs/PILOT_PROTOCOL.md",
+]
+
+[tool.hatch.build.targets.sdist]
+force-include = { "README.md" = "README.md", "pyproject.toml" = "pyproject.toml" }
+
+[tool.hatch.build.targets.wheel.sources]
+"docs" = "reprolab/resources/docs"
+"fixtures" = "reprolab/resources/fixtures"
+"examples" = "reprolab/resources/examples"

@@ -1,0 +1,604 @@
+{
+  "kind": "report",
+  "schema_version": 1,
+  "source_kind": "experiment",
+  "source_sha256": "a870d9f722f08155e302f9773e58cc8ef0b356cb7d067cfdd1a80bc54a895f8a",
+  "outcome": "completed",
+  "output_previews": false,
+  "runs": [
+    {
+      "ref": "baseline",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "baseline.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.09080043900030432,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "baseline.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.12015421400064952,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "baseline_repeat",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "baseline_repeat.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.08457661199645372,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "baseline_repeat.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.12002674500035937,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "trials[0].audit",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "trials[0].audit.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.08088691600278253,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "trials[0].audit.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.13634076900052605,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "trials[1].audit",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "trials[1].audit.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.05653086700112908,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "trials[1].audit.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.114660946001095,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "trials[2].audit",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "trials[2].audit.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.08551109600011841,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "trials[2].audit.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.1701586689996475,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "e02bf94adebb265a03a6ae2c0f9416b5359f66b4e201b3c2e404b3f697219285",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "trials[3].audit",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "trials[3].audit.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.08935653100343188,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "trials[3].audit.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.1239978230005363,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "37b41b1c07a5117e46a7aca48df3ece06ef3a80dd9ce14b917ad9df10210711d",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "trials[4].audit",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "trials[4].audit.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.08697668600143516,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "trials[4].audit.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.14321498199933558,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "trials[5].audit",
+      "outcome": "execute_failed",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "trials[5].audit.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.14095282700145617,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "trials[5].audit.execute",
+          "status": "completed",
+          "outcome": "failed",
+          "exit_code": 1,
+          "duration_seconds": 0.125621092000074,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 694,
+            "sha256": "cc25464315b9ade9c0d1bbfe3ee18ef342d9f56d18dc2d76b1d1cdfdb6aee456",
+            "capture_truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "ref": "trials[6].audit",
+      "outcome": "success",
+      "transfer_verified": true,
+      "cleanup": "absent",
+      "image_id": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "digest": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "stages": [
+        {
+          "ref": "trials[6].audit.install",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.08396210200226051,
+          "timeout_seconds": 10,
+          "reason": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        },
+        {
+          "ref": "trials[6].audit.execute",
+          "status": "completed",
+          "outcome": "success",
+          "exit_code": 0,
+          "duration_seconds": 0.12013456899876473,
+          "timeout_seconds": 5,
+          "reason": null,
+          "stdout": {
+            "bytes": 44,
+            "sha256": "8e7b6af04f959a610f714e52813692c1aeeffb797760268b73fdd69fac80f7e9",
+            "capture_truncated": false
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "capture_truncated": false
+          }
+        }
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "ref": "trials[0]",
+      "id": "cwd",
+      "factor": "cwd",
+      "finding": "unchanged",
+      "reason": null,
+      "changed_fields": [],
+      "expected": "unchanged",
+      "assessment": "as_expected"
+    },
+    {
+      "ref": "trials[1]",
+      "id": "unset",
+      "factor": "LEDGER_STYLE",
+      "finding": "unchanged",
+      "reason": null,
+      "changed_fields": [],
+      "expected": "unchanged",
+      "assessment": "as_expected"
+    },
+    {
+      "ref": "trials[2]",
+      "id": "env",
+      "factor": "LEDGER_STYLE",
+      "finding": "changed_output",
+      "reason": null,
+      "changed_fields": [
+        "execute.stdout_base64"
+      ],
+      "expected": "changed_output",
+      "assessment": "as_expected"
+    },
+    {
+      "ref": "trials[3]",
+      "id": "timezone",
+      "factor": "TZ",
+      "finding": "changed_output",
+      "reason": null,
+      "changed_fields": [
+        "execute.stdout_base64"
+      ],
+      "expected": "changed_output",
+      "assessment": "as_expected"
+    },
+    {
+      "ref": "trials[4]",
+      "id": "path",
+      "factor": "LEDGER_INPUT",
+      "finding": "unchanged",
+      "reason": null,
+      "changed_fields": [],
+      "expected": "unchanged",
+      "assessment": "as_expected"
+    },
+    {
+      "ref": "trials[5]",
+      "id": "permissions",
+      "factor": "output_mode",
+      "finding": "execution_failure",
+      "reason": null,
+      "changed_fields": [
+        "execute.exit_code",
+        "execute.stdout_base64",
+        "execute.stderr_base64"
+      ],
+      "expected": "execution_failure",
+      "assessment": "as_expected"
+    },
+    {
+      "ref": "trials[6]",
+      "id": "hash-seed",
+      "factor": "PYTHONHASHSEED",
+      "finding": "unchanged",
+      "reason": null,
+      "changed_fields": [],
+      "expected": "unchanged",
+      "assessment": "as_expected"
+    },
+    {
+      "ref": "trials[7]",
+      "id": "python-version",
+      "factor": "interpreter",
+      "finding": "skipped",
+      "reason": "No applicable second Python minor in the approved image",
+      "changed_fields": [],
+      "expected": null,
+      "assessment": "not_evaluated"
+    }
+  ],
+  "baseline_check": "unchanged",
+  "diagnostics": [
+    {
+      "rule_id": "EXP005",
+      "status": "observed",
+      "trial": "env",
+      "observation": "LEDGER_STYLE trial returned changed_output.",
+      "hypothesis": null,
+      "suggestion": "This matches the declared expectation. Confirm against the documented behavior.",
+      "evidence": [
+        "baseline.execute",
+        "baseline_check",
+        "trials[2]",
+        "trials[2].audit.execute.stdout_base64"
+      ]
+    },
+    {
+      "rule_id": "EXP005",
+      "status": "observed",
+      "trial": "timezone",
+      "observation": "TZ trial returned changed_output.",
+      "hypothesis": null,
+      "suggestion": "This matches the declared expectation. Confirm against the documented behavior.",
+      "evidence": [
+        "baseline.execute",
+        "baseline_check",
+        "trials[3]",
+        "trials[3].audit.execute.stdout_base64"
+      ]
+    },
+    {
+      "rule_id": "EXP003",
+      "status": "observed",
+      "trial": "permissions",
+      "observation": "output_mode trial returned execution_failure.",
+      "hypothesis": null,
+      "suggestion": "This matches the declared expectation. Confirm against the documented behavior.",
+      "evidence": [
+        "baseline.execute",
+        "baseline_check",
+        "trials[5]",
+        "trials[5].audit.execute.exit_code",
+        "trials[5].audit.execute.stdout_base64",
+        "trials[5].audit.execute.stderr_base64"
+      ]
+    },
+    {
+      "rule_id": "EXP002",
+      "status": "inconclusive",
+      "trial": "python-version",
+      "observation": "No applicable second Python minor in the approved image",
+      "hypothesis": null,
+      "suggestion": "Check trial availability, setup and cleanup before repeating.",
+      "evidence": [
+        "baseline.execute",
+        "baseline_check",
+        "trials[7]"
+      ]
+    }
+  ],
+  "guidance": [],
+  "project": {
+    "name": "Word ledger",
+    "version": "1.0",
+    "provenance": "ReproLab demonstration only",
+    "source_sha256": "7cace4b4f0744f9268dda255caf4e94bc1f623904d59b5d1bce9ffd6a203ab62",
+    "config_sha256": "7e8aef5ff8b014197e5902016e68937bfa5a21155e5e6088b1ca7768a8c84368",
+    "limitations": [
+      "Trusted local snapshot only. Provenance is supplied by the reviewer.",
+      "A changed stream alone does not establish a defect."
+    ]
+  }
+}

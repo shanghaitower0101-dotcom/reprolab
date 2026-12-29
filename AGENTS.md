@@ -1,18 +1,19 @@
 # Working on ReproLab
 
-ReproLab is a learning project and a planned open-source reliability auditor.
+ReproLab is a learning project and a Python reliability auditor.
 Work one milestone at a time. Read [progress](docs/PROGRESS.md) and the
 [roadmap](docs/ROADMAP.md) before starting. Explain important decisions and
 new concepts as they arise. Keep changes small enough to review together.
 
 ## Execution environment
 
-Codex Desktop starts in Windows PowerShell. The repository lives in Ubuntu
-WSL2 at `/home/nishkarsh/projects/reprolab`. Run **all Python, Git, testing
-and package management commands** inside Ubuntu using this wrapper.
+Codex Desktop starts in Windows PowerShell. Use the absolute Linux path of
+your Ubuntu WSL2 checkout in place of `/home/<user>/projects/reprolab`.
+Run **all Python, Git, testing and package management commands** inside
+Ubuntu using this wrapper.
 
 ```powershell
-wsl.exe -d Ubuntu --cd /home/nishkarsh/projects/reprolab -- bash -lc "<command>"
+wsl.exe -d Ubuntu --cd /home/<user>/projects/reprolab -- bash -lc "<command>"
 ```
 
 Replace `<command>` with the Linux command, for example `git status`.

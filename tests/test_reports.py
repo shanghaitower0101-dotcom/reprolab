@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from reprolab.html_report import render
+from reprolab.html_report import render, trial_table
 from reprolab.reports import build_report
 
 
@@ -93,6 +93,37 @@ class ReportTests(unittest.TestCase):
         for text in ("EXP003", "Relative resource?", "Check paths", "execution_failure",
                      "trials[0].audit.execute.exit_code", "observed"):
             self.assertIn(text, self.page.read_text())
+
+    def test_offline_trial_labels_and_escaping(self):
+        trials = [
+            dict(id="<img>", ref="trials[0]", factor="path", expected="<bad>",
+                 finding="unchanged", reason="a & b", assessment=label,
+                 changed_fields=["<field>"])
+            for label in ("review_needed", "as_expected", "not_evaluated", "unspecified")
+        ]
+        html = trial_table(trials)
+        for text in ("Unexpected · review", "As expected", "Not evaluated", "No prediction",
+                     "&lt;img&gt;", "&lt;bad&gt;", "&lt;field&gt;", "a &amp; b"):
+            self.assertIn(text, html)
+        self.assertNotIn("<img>", html)
+        self.assertIn("No trial results", trial_table([]))
+
+    def test_published_demo_is_offline_and_matches_json(self):
+        sample = Path("examples/reports/ledger")
+        report = json.loads(sample.with_suffix(".json").read_bytes())
+        page = sample.with_suffix(".html").read_text()
+        self.assertEqual(page, render(report))
+        self.assertFalse(report["output_previews"])
+        self.assertEqual(report["baseline_check"], "unchanged")
+        self.assertIn("default-src 'none'", page)
+        for tag in ("<script", "<link", "<img", "https://", "http://"):
+            self.assertNotIn(tag, page)
+        for run in report["runs"]:
+            self.assertEqual(run["cleanup"], "absent")
+            for stage in run["stages"]:
+                for stream in ("stdout", "stderr"):
+                    self.assertNotIn("preview", stage[stream])
+                    self.assertNotIn(stream + "_base64", stage)
 
     def test_partial_infrastructure_record(self):
         self.save(kind="experiment", outcome="infrastructure_error",

@@ -104,7 +104,7 @@ Omitting `--only` runs the declared trials in JSON order. Repeat `--only`
 to select a subset in a specific order. An undeclared ID is an error.
 Two matching successful baselines are required. Every trial repeats installation
 in a new container. A completed experiment can include failures or skips.
-Use the existing [CLI exit codes](../README.md#comparing-evidence).
+Use the existing [CLI exit codes](../REFERENCE.md#comparing-evidence).
 The AST scanner reads allowlisted Python files without importing them. It
 cannot prove which code paths execute.
 
@@ -125,7 +125,7 @@ cannot prove which code paths execute.
   image supplies the interpreter and standard library. Support covers
   offline preparation and pure Python sources. Remote installs, host virtual
   environments, binary wheels, native builds and services are outside scope.
-  The [Docker restrictions](../README.md#isolation-and-cleanup) still apply.
+  The [Docker restrictions](../REFERENCE.md#isolation-and-cleanup) still apply.
 - Audit records contain the declared project identity, a per-file SHA-256
   manifest, total bytes, transfer verification, command arrays and stage
   contexts. Source and configuration fingerprints hash the sorted-key
